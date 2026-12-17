@@ -17,6 +17,10 @@
       align-items: center;
       color: #1e293b;
       touch-action: manipulation;
+      transition: background 0.35s ease;
+    }
+    body.boss-bg {
+      background: linear-gradient(135deg, #1a0508 0%, #5c0b14 48%, #09090b 100%);
     }
 
     .screen {
@@ -78,7 +82,7 @@
     .btn-secondary:hover { background: #bae6fd; }
     .btn-guest { background: #f1f5f9; color: #475569; }
     .btn-guest:hover { background: #e2e8f0; }
-    .auth-msg { font-size: 13px; color: #ef4444; min-height: 18px; margin-bottom: 8px; }
+    .auth-msg { font-size: 13px; color: #ef4444; min-height: 18px; margin-bottom: 8px; font-weight: 700; }
     .ok-msg { font-size: 13px; color: #059669; min-height: 18px; margin-bottom: 8px; font-weight: 700; }
 
     .top-bar {
@@ -87,13 +91,13 @@
       right: 22px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       justify-content: flex-end;
-      background: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.9);
       padding: 8px 14px;
       border-radius: 24px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
       font-size: 13px;
       font-weight: 700;
       z-index: 20;
@@ -109,14 +113,26 @@
       background: #f0f9ff;
       color: #0369a1;
       border: 1.5px solid #7dd3fc;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 12px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       transition: 0.15s;
     }
     .mini-box-btn:hover { background: #e0f2fe; transform: translateY(-1px); }
+    .boss-top-btn {
+      background: linear-gradient(135deg, #991b1b, #18181b);
+      color: #fecaca;
+      border: 1.5px solid #f87171;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12.5px;
+      transition: 0.15s;
+    }
+    .boss-top-btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
     .top-bar .logout-btn {
       background: #fee2e2;
       color: #dc2626;
@@ -173,7 +189,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.48);
+      background: rgba(15, 23, 42, 0.52);
       justify-content: center;
       align-items: center;
       z-index: 100;
@@ -191,7 +207,7 @@
       text-align: center;
       box-shadow: 0 20px 40px rgba(0,0,0,0.22);
     }
-    .modal-card.wide { max-width: 700px; }
+    .modal-card.wide { max-width: 740px; }
     .modal-card h3 { font-size: 22px; color: #0284c7; margin-bottom: 10px; }
     .store-section-title {
       text-align: left;
@@ -242,29 +258,29 @@
 
     .store-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(114px, 1fr));
+      gap: 9px;
       margin: 12px 0 16px;
     }
     .shape-item {
       border: 2px solid #e2e8f0;
       border-radius: 14px;
-      padding: 10px 8px;
+      padding: 9px 7px;
       background: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
     .shape-item.equipped { border-color: #0284c7; background: #f0f9ff; }
-    .shape-name { font-size: 12.5px; font-weight: 700; color: #1e293b; }
-    .shape-price { font-size: 11.5px; font-weight: 700; color: #b45309; }
+    .shape-name { font-size: 12px; font-weight: 700; color: #1e293b; }
+    .shape-price { font-size: 11px; font-weight: 700; color: #b45309; }
     .shape-btn {
       width: 100%;
-      padding: 6px 8px;
+      padding: 5px 7px;
       border: none;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -310,8 +326,8 @@
     }
 
     .game-hud {
-      width: 800px;
-      max-width: 95vw;
+      width: 960px;
+      max-width: 96vw;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -323,7 +339,7 @@
       margin-bottom: 10px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
       font-weight: 700;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .hud-tag { color: #ef4444; }
     .hud-runner { color: #2563eb; }
@@ -331,17 +347,18 @@
       background: #f8fafc;
       border: 4px solid #334155;
       border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
-      max-width: 95vw;
-      max-height: 70vh;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+      max-width: 96vw;
+      max-height: 68vh;
     }
     .game-guide {
       margin-top: 8px;
-      font-size: 13px;
-      color: #475569;
-      background: rgba(255,255,255,0.78);
+      font-size: 12.5px;
+      color: #334155;
+      background: rgba(255,255,255,0.86);
       padding: 5px 14px;
       border-radius: 20px;
+      font-weight: 600;
     }
 
     #mobileJoystickZone {
@@ -352,8 +369,8 @@
       width: 132px;
       height: 132px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.18);
-      border: 2px solid rgba(2, 132, 199, 0.55);
+      background: rgba(15, 23, 42, 0.22);
+      border: 2px solid rgba(2, 132, 199, 0.65);
       z-index: 45;
       touch-action: none;
       justify-content: center;
@@ -364,11 +381,34 @@
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      background: rgba(2, 132, 199, 0.85);
+      background: rgba(2, 132, 199, 0.9);
       border: 2px solid #ffffff;
       box-shadow: 0 4px 12px rgba(0,0,0,0.25);
       transform: translate(0px, 0px);
       pointer-events: none;
+    }
+
+    #mobileTeleportBtn {
+      display: none;
+      position: fixed;
+      right: 26px;
+      bottom: 34px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, #7c3aed, #dc2626);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      z-index: 46;
+      cursor: pointer;
+    }
+    #mobileTeleportBtn.active { display: inline-block; }
+    #mobileTeleportBtn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      border-color: #94a3b8;
     }
 
     .overlay-banner {
@@ -432,13 +472,15 @@
   </div>
 
   <div id="lobbyScreen" class="screen">
-    <div class="top-bar">
+    <div id="lobbyTopBar" class="top-bar">
       <span id="userDisplay">플레이어</span>
       <span id="winDisplay" style="color:#0284c7;">승리 0회</span>
       <span id="coinDisplay" class="coin-pill">🪙 0 코인</span>
       <button type="button" id="btnToggleSoundLobby" class="mini-box-btn">🔊 소리 ON</button>
       <button type="button" id="btnOpenStore" class="mini-box-btn">🛍️ 스토어</button>
       <button type="button" id="btnOpenProfile" class="mini-box-btn">⚙️ 프로필 꾸미기</button>
+      <button type="button" id="btnOpenCode" class="mini-box-btn">🔑 코드</button>
+      <button type="button" id="btnOpenBossTop" class="boss-top-btn" style="display:none;">👾 보스전</button>
       <button type="button" id="btnLogout" class="logout-btn">로그아웃</button>
     </div>
 
@@ -459,6 +501,18 @@
         <h2>AI와 플레이</h2>
         <p>혼자 AI 3명과 11개 맵 중 무작위 술래잡기!</p>
       </div>
+    </div>
+  </div>
+
+  <!-- 모달: 코드 입력 -->
+  <div id="codeModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3>코드 입력</h3>
+      <p style="font-size:13.5px; color:#64748b; margin-bottom:10px;">비밀 코드를 입력해 특별한 보상을 받거나 기능을 해금하세요.</p>
+      <input type="text" id="secretCodeInput" placeholder="코드를 입력하세요" maxlength="30" />
+      <div id="codeResultMsg" class="auth-msg" style="margin-top:10px;"></div>
+      <button type="button" id="btnApplySecretCode" class="btn btn-primary">확인</button>
+      <button type="button" class="btn btn-guest close-modal-btn">닫기</button>
     </div>
   </div>
 
@@ -489,16 +543,16 @@
     <div class="modal-card wide">
       <h3>캐릭터 스토어</h3>
       <p style="font-size:13px; color:#64748b;">
-        술래는 빨강, 도망자는 파랑 색상이 유지되며 모양과 이동 트레일을 꾸밀 수 있습니다.
+        일반 모드에서는 술래 빨강·도망자 파랑 색상이 유지되며, 스킨과 트레일(각 60코인)을 장착할 수 있습니다.
       </p>
       <div style="margin-top:8px; font-weight:800; color:#b45309;">
         보유 코인: <span id="storeCoinText">0</span> 코인
       </div>
 
-      <div class="store-section-title">캐릭터 모양 10종 (각 150 코인)</div>
+      <div class="store-section-title">캐릭터 스킨 11종 (각 150 코인)</div>
       <div id="storeShapeGrid" class="store-grid"></div>
 
-      <div class="store-section-title">이동 트레일 10종 (각 60 코인)</div>
+      <div class="store-section-title">이동 트레일 30종 (각 60 코인)</div>
       <div id="storeTrailGrid" class="store-grid"></div>
 
       <div id="storeMsg" class="auth-msg"></div>
@@ -551,17 +605,19 @@
       <div id="roleText">역할: -</div>
       <div id="timerText">남은 시간: 00:00</div>
       <div id="aliveText">남은 도망자: 3명</div>
+      <div id="teleportStatusText" style="display:none; color:#7c3aed;">⚡ 순간이동 카드: 미보유</div>
       <div id="hudCoinText" style="color:#b45309;">🪙 0</div>
       <button type="button" id="btnToggleSoundGame" style="background:#f0f9ff; border:1px solid #7dd3fc; color:#0369a1; padding:4px 10px; border-radius:8px; cursor:pointer; font-weight:700;">🔊 소리 ON</button>
       <button type="button" id="btnLeaveGame" style="background:#f1f5f9; border:1px solid #cbd5e1; padding:4px 10px; border-radius:8px; cursor:pointer; font-weight:700;">나가기</button>
     </div>
     <canvas id="gameCanvas" width="800" height="520"></canvas>
-    <div id="gameGuideText" class="game-guide">조작: 방향키(↑ ↓ ← →) 또는 WASD | 빨간색: 술래(속도 1.15배) | 파란색: 도망자 | 승리 시 +30 코인</div>
+    <div id="gameGuideText" class="game-guide">조작: 방향키(↑ ↓ ← →) 또는 WASD | 술래·도망자 이동 속도 동일 | 승리 시 +30 코인</div>
   </div>
 
   <div id="mobileJoystickZone">
     <div id="mobileJoystickKnob"></div>
   </div>
+  <button type="button" id="mobileTeleportBtn">⚡ 순간이동</button>
 
   <div id="spectateBadge" class="spectate-badge">
     <span>👀 잡혔습니다! 관전 중...</span>
@@ -583,10 +639,12 @@
   </div>
 
   <script>
-    const USERS_KEY = 'tag_game_users_v3';
+    const USERS_KEY = 'tag_game_users_v4';
     const SHAPE_PRICE = 150;
     const TRAIL_PRICE = 60;
     const WIN_REWARD_COINS = 30;
+    const BOSS_CLEAR_COINS = 500;
+    const TELEPORT_COOLDOWN_SEC = 20;
     const PEER_PREFIX = 'tag2d_room_v1_';
 
     const SHAPES = [
@@ -599,7 +657,8 @@
       { id: 'ring', name: '도넛 링' },
       { id: 'triangle', name: '삼각형' },
       { id: 'octagon', name: '팔각형' },
-      { id: 'clover', name: '네잎 클로버' }
+      { id: 'clover', name: '네잎 클로버' },
+      { id: 'dragon', name: '보라색 드래곤' }
     ];
 
     const TRAILS = [
@@ -612,7 +671,27 @@
       { id: 'rings', name: '네온 링' },
       { id: 'sparks', name: '스파크 선' },
       { id: 'waves', name: '물결 잔상' },
-      { id: 'clovers', name: '클로버 잔상' }
+      { id: 'clovers', name: '클로버 잔상' },
+      { id: 'comet', name: '혜성 꼬리' },
+      { id: 'fire', name: '불꽃 잔상' },
+      { id: 'ice', name: '서리 결정' },
+      { id: 'lightning', name: '번개 궤적' },
+      { id: 'petal', name: '꽃잎 잔상' },
+      { id: 'leaf', name: '나뭇잎 잔상' },
+      { id: 'orb', name: '빛구슬 트레일' },
+      { id: 'prism', name: '프리즘 잔상' },
+      { id: 'echo', name: '에코 파동' },
+      { id: 'shadow', name: '그림자 잔상' },
+      { id: 'ember', name: '잿불 잔상' },
+      { id: 'dew', name: '이슬 방울' },
+      { id: 'ribbon', name: '리본 잔상' },
+      { id: 'nova', name: '노바 스파크' },
+      { id: 'mist', name: '안개 잔상' },
+      { id: 'crystal', name: '크리스탈 조각' },
+      { id: 'pulse', name: '펄스 링' },
+      { id: 'flame_tail', name: '화염 꼬리' },
+      { id: 'starlight', name: '별빛 가루' },
+      { id: 'void_trail', name: '심연 잔상' }
     ];
 
     const MAPS = [
@@ -716,6 +795,93 @@
       }
     ];
 
+    /* 보스전 대형 맵 5개 (1040 x 680) */
+    const BOSS_MAPS = [
+      {
+        name: '보스 맵 1. 혈월 성채',
+        walls: [
+          { x: 220, y: 150, w: 170, h: 42 }, { x: 650, y: 150, w: 170, h: 42 },
+          { x: 220, y: 488, w: 170, h: 42 }, { x: 650, y: 488, w: 170, h: 42 },
+          { x: 465, y: 290, w: 110, h: 100 }
+        ],
+        portals: [
+          { x: 120, y: 120, r: 24, tx: 920, ty: 560 },
+          { x: 920, y: 560, r: 24, tx: 120, ty: 120 }
+        ],
+        zones: [
+          { type: 'slow', x: 340, y: 240, w: 150, h: 110 },
+          { type: 'fast', x: 560, y: 340, w: 150, h: 110 }
+        ]
+      },
+      {
+        name: '보스 맵 2. 심연 미로전',
+        walls: [
+          { x: 200, y: 0, w: 36, h: 390 },
+          { x: 420, y: 290, w: 36, h: 390 },
+          { x: 620, y: 0, w: 36, h: 390 },
+          { x: 820, y: 290, w: 36, h: 390 }
+        ],
+        portals: [
+          { x: 110, y: 570, r: 24, tx: 930, ty: 110 },
+          { x: 930, y: 110, r: 24, tx: 110, ty: 570 }
+        ],
+        zones: [
+          { type: 'slow', x: 250, y: 160, w: 140, h: 120 },
+          { type: 'fast', x: 665, y: 410, w: 140, h: 120 }
+        ]
+      },
+      {
+        name: '보스 맵 3. 마그마 아레나',
+        walls: [
+          { x: 250, y: 170, w: 75, h: 75 }, { x: 715, y: 170, w: 75, h: 75 },
+          { x: 250, y: 435, w: 75, h: 75 }, { x: 715, y: 435, w: 75, h: 75 },
+          { x: 480, y: 300, w: 80, h: 80 }
+        ],
+        portals: [
+          { x: 125, y: 340, r: 24, tx: 915, ty: 340 },
+          { x: 915, y: 340, r: 24, tx: 125, ty: 340 }
+        ],
+        zones: [
+          { type: 'fast', x: 360, y: 270, w: 100, h: 140 },
+          { type: 'slow', x: 580, y: 270, w: 100, h: 140 }
+        ]
+      },
+      {
+        name: '보스 맵 4. 그림자 회랑',
+        walls: [
+          { x: 160, y: 170, w: 720, h: 36 },
+          { x: 160, y: 474, w: 720, h: 36 },
+          { x: 350, y: 280, w: 36, h: 120 },
+          { x: 654, y: 280, w: 36, h: 120 }
+        ],
+        portals: [
+          { x: 100, y: 100, r: 24, tx: 940, ty: 580 },
+          { x: 940, y: 580, r: 24, tx: 100, ty: 100 }
+        ],
+        zones: [
+          { type: 'slow', x: 430, y: 230, w: 180, h: 80 },
+          { type: 'fast', x: 430, y: 370, w: 180, h: 80 }
+        ]
+      },
+      {
+        name: '보스 맵 5. 파멸의 제단',
+        walls: [
+          { x: 150, y: 140, w: 180, h: 38 }, { x: 150, y: 178, w: 38, h: 110 },
+          { x: 150, y: 502, w: 180, h: 38 }, { x: 150, y: 392, w: 38, h: 110 },
+          { x: 710, y: 140, w: 180, h: 38 }, { x: 852, y: 178, w: 38, h: 110 },
+          { x: 710, y: 502, w: 180, h: 38 }, { x: 852, y: 392, w: 38, h: 110 }
+        ],
+        portals: [
+          { x: 520, y: 120, r: 24, tx: 520, ty: 560 },
+          { x: 520, y: 560, r: 24, tx: 520, ty: 120 }
+        ],
+        zones: [
+          { type: 'fast', x: 250, y: 290, w: 150, h: 100 },
+          { type: 'slow', x: 640, y: 290, w: 150, h: 100 }
+        ]
+      }
+    ];
+
     let audioCtx = null;
     let soundEnabled = true;
 
@@ -757,6 +923,11 @@
       playTone(523.25, 0.11, 'triangle', 0.1, 0.09);
       playTone(659.25, 0.18, 'triangle', 0.2, 0.1);
     }
+    function sfxTeleport() {
+      playTone(440, 0.09, 'sine', 0, 0.09);
+      playTone(740, 0.12, 'sine', 0.07, 0.09);
+      playTone(987.77, 0.16, 'triangle', 0.14, 0.1);
+    }
     function sfxCaught() {
       playTone(260, 0.14, 'sawtooth', 0, 0.08);
       playTone(170, 0.22, 'sawtooth', 0.11, 0.08);
@@ -791,14 +962,20 @@
     const ctx = canvas.getContext('2d');
     const joyZone = document.getElementById('mobileJoystickZone');
     const joyKnob = document.getElementById('mobileJoystickKnob');
+    const mobileTeleportBtn = document.getElementById('mobileTeleportBtn');
 
     const RADIUS = 16;
     const BASE_SPEED = 2.6;
-    const TAGGER_SPEED = BASE_SPEED * 1.15;
+    const BOSS_SPEED = BASE_SPEED * 1.3;
     const MAX_JOY_DIST = 38;
 
     let currentUser = null;
     let currentMap = null;
+    let isBossMode = false;
+    let bossEntity = null;
+    let bossTeleportTimerSec = 10;
+    let teleportCooldownSec = 0;
+    let portalCooldownMs = 0;
     let entities = [];
     let trailParticles = [];
     let keys = {};
@@ -835,15 +1012,57 @@
         equippedShape: currentUser.equippedShape,
         ownedTrails: currentUser.ownedTrails,
         equippedTrail: currentUser.equippedTrail,
-        controlMode: currentUser.controlMode
+        controlMode: currentUser.controlMode,
+        bossUnlocked: Boolean(currentUser.bossUnlocked),
+        hasTeleportCard: Boolean(currentUser.hasTeleportCard)
       };
       safeStorageSet(users);
+    }
+
+    function syncBossBodyBackground() {
+      const gameActive = document.getElementById('gameScreen').classList.contains('active');
+      if (gameActive && isBossMode) {
+        document.body.classList.add('boss-bg');
+      } else {
+        document.body.classList.remove('boss-bg');
+      }
     }
 
     function resetJoystick() {
       activeJoystickPointerId = null;
       joystickVector = { x: 0, y: 0 };
       if (joyKnob) joyKnob.style.transform = 'translate(0px, 0px)';
+    }
+
+    function updateTeleportUI() {
+      const statusEl = document.getElementById('teleportStatusText');
+      const isMobile = Boolean(currentUser && currentUser.controlMode === 'mobile');
+      const hasCard = Boolean(currentUser && currentUser.hasTeleportCard);
+      const canUse = Boolean(gameRunning && isBossMode && !isSpectating && hasCard && teleportCooldownSec <= 0);
+
+      if (statusEl) {
+        if (isBossMode) {
+          statusEl.style.display = 'inline';
+          if (!hasCard) {
+            statusEl.textContent = '⚡ 순간이동 카드: 첫 클리어 시 획득';
+          } else if (teleportCooldownSec > 0) {
+            statusEl.textContent = `⚡ 순간이동 쿨타임: ${teleportCooldownSec}초`;
+          } else {
+            statusEl.textContent = isMobile ? '⚡ 순간이동: 버튼 사용 가능' : '⚡ 순간이동: SPACE 사용 가능';
+          }
+        } else {
+          statusEl.style.display = 'none';
+        }
+      }
+
+      if (mobileTeleportBtn) {
+        const showMobileBtn = Boolean(gameRunning && isBossMode && !isSpectating && isMobile && hasCard);
+        mobileTeleportBtn.classList.toggle('active', showMobileBtn);
+        mobileTeleportBtn.disabled = !canUse;
+        mobileTeleportBtn.textContent = teleportCooldownSec > 0
+          ? `⚡ ${teleportCooldownSec}초`
+          : '⚡ 순간이동';
+      }
     }
 
     function updateJoystickVisibility() {
@@ -856,12 +1075,14 @@
         joyZone.classList.remove('active');
         resetJoystick();
       }
+      updateTeleportUI();
     }
 
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(id);
       if (target) target.classList.add('active');
+      syncBossBodyBackground();
       updateJoystickVisibility();
     }
 
@@ -872,18 +1093,29 @@
       document.getElementById('winDisplay').textContent = `승리 ${currentUser.wins}회`;
       document.getElementById('coinDisplay').textContent = `🪙 ${currentUser.coins} 코인`;
       document.getElementById('hudCoinText').textContent = `🪙 ${currentUser.coins}`;
+      const bossBtn = document.getElementById('btnOpenBossTop');
+      if (bossBtn) {
+        bossBtn.style.display = currentUser.bossUnlocked ? 'inline-block' : 'none';
+      }
     }
 
     function updateGuideText() {
       const isMobile = Boolean(currentUser && currentUser.controlMode === 'mobile');
       const guide = document.getElementById('gameGuideText');
       if (!guide) return;
-      guide.textContent = isMobile
-        ? '조작: 화면 왼쪽 조이스틱 | 빨간색: 술래(속도 1.15배) | 파란색: 도망자 | 승리 시 +30 코인'
-        : '조작: 방향키(↑ ↓ ← →) 또는 WASD | 빨간색: 술래(속도 1.15배) | 파란색: 도망자 | 승리 시 +30 코인';
+      if (isBossMode) {
+        guide.textContent = isMobile
+          ? '보스전: 왼쪽 조이스틱 이동 | 1.3배 빠른 보스를 잡으세요(10초마다 순간이동) | 포탈·가속/감속 바닥 활용 | 클리어 +500코인'
+          : '보스전: 방향키/WASD 이동 | SPACE 순간이동(쿨타임 20초) | 1.3배 빠른 보스를 잡으세요(10초마다 순간이동) | 클리어 +500코인';
+      } else {
+        guide.textContent = isMobile
+          ? '조작: 화면 왼쪽 조이스틱 | 술래·도망자 이동 속도 동일 | 승리 시 +30 코인'
+          : '조작: 방향키(↑ ↓ ← →) 또는 WASD | 술래·도망자 이동 속도 동일 | 승리 시 +30 코인';
+      }
     }
 
     function enterLobby() {
+      isBossMode = false;
       document.getElementById('authMsg').textContent = '';
       refreshLobbyHUD();
       updateGuideText();
@@ -901,7 +1133,9 @@
         equippedShape: 'circle',
         ownedTrails: ['none'],
         equippedTrail: 'none',
-        controlMode: 'pc'
+        controlMode: 'pc',
+        bossUnlocked: false,
+        hasTeleportCard: false
       };
     }
 
@@ -942,7 +1176,9 @@
         equippedShape: u.equippedShape || 'circle',
         ownedTrails: Array.isArray(u.ownedTrails) && u.ownedTrails.length ? u.ownedTrails : ['none'],
         equippedTrail: u.equippedTrail || 'none',
-        controlMode: u.controlMode === 'mobile' ? 'mobile' : 'pc'
+        controlMode: u.controlMode === 'mobile' ? 'mobile' : 'pc',
+        bossUnlocked: Boolean(u.bossUnlocked),
+        hasTeleportCard: Boolean(u.hasTeleportCard)
       };
       enterLobby();
     }
@@ -974,6 +1210,64 @@
       refreshLobbyHUD();
     }
 
+    /* ===========================
+       비밀 코드 처리
+       =========================== */
+    function openCodeModal() {
+      if (!currentUser) return;
+      sfxClick();
+      document.getElementById('secretCodeInput').value = '';
+      const msgEl = document.getElementById('codeResultMsg');
+      msgEl.style.color = '#ef4444';
+      msgEl.textContent = '';
+      document.getElementById('codeModal').classList.add('active');
+    }
+
+    function applySecretCode() {
+      if (!currentUser) return;
+      const raw = document.getElementById('secretCodeInput').value.trim();
+      const msgEl = document.getElementById('codeResultMsg');
+
+      if (raw === '최규호 바보') {
+        sfxBuy();
+        currentUser.coins += 150;
+        persistCurrentUser();
+        refreshLobbyHUD();
+        msgEl.style.color = '#059669';
+        msgEl.textContent = '코드 적용 완료! 150 코인을 받았습니다.';
+      } else if (raw === '최규동') {
+        sfxBuy();
+        currentUser.coins += 200;
+        persistCurrentUser();
+        refreshLobbyHUD();
+        msgEl.style.color = '#059669';
+        msgEl.textContent = '코드 적용 완료! 200 코인을 받았습니다.';
+      } else if (raw === '흥칫뿡') {
+        sfxBuy();
+        currentUser.ownedShapes = SHAPES.map(s => s.id);
+        currentUser.ownedTrails = TRAILS.map(t => t.id);
+        currentUser.coins += 10000;
+        persistCurrentUser();
+        refreshLobbyHUD();
+        msgEl.style.color = '#059669';
+        msgEl.textContent = '코드 적용 완료! 모든 스킨·트레일 해금 및 10,000 코인을 받았습니다.';
+      } else if (raw === '보스전') {
+        sfxBuy();
+        currentUser.bossUnlocked = true;
+        persistCurrentUser();
+        refreshLobbyHUD();
+        msgEl.style.color = '#059669';
+        msgEl.textContent = '코드 적용 완료! 맨 위 상단에 보스전 버튼이 추가되었습니다.';
+      } else {
+        sfxClick();
+        msgEl.style.color = '#ef4444';
+        msgEl.textContent = '코드가 없음니다.';
+      }
+    }
+
+    /* ===========================
+       스킨 & 트레일 그리기
+       =========================== */
     function drawShapePath(targetCtx, shapeId, x, y, r) {
       targetCtx.beginPath();
       if (shapeId === 'circle' || shapeId === 'ring') {
@@ -1049,16 +1343,31 @@
           targetCtx.moveTo(cx + leafR, cy);
           targetCtx.arc(cx, cy, leafR, 0, Math.PI * 2);
         });
+      } else if (shapeId === 'dragon') {
+        targetCtx.moveTo(x, y - r * 1.25);
+        targetCtx.lineTo(x + r * 0.45, y - r * 0.55);
+        targetCtx.lineTo(x + r * 1.2, y - r * 0.7);
+        targetCtx.lineTo(x + r * 0.75, y + r * 0.05);
+        targetCtx.lineTo(x + r * 1.05, y + r * 0.85);
+        targetCtx.lineTo(x + r * 0.35, y + r * 0.55);
+        targetCtx.lineTo(x, y + r * 1.15);
+        targetCtx.lineTo(x - r * 0.35, y + r * 0.55);
+        targetCtx.lineTo(x - r * 1.05, y + r * 0.85);
+        targetCtx.lineTo(x - r * 0.75, y + r * 0.05);
+        targetCtx.lineTo(x - r * 1.2, y - r * 0.7);
+        targetCtx.lineTo(x - r * 0.45, y - r * 0.55);
+        targetCtx.closePath();
       }
     }
 
-    function drawCharacterShape(targetCtx, shapeId, x, y, r, fillColor, strokeColor, lineWidth) {
+    function drawCharacterShape(targetCtx, shapeId, x, y, r, fillColor, strokeColor, lineWidth, forcePurpleDragon = false) {
+      const actualFill = (shapeId === 'dragon' && forcePurpleDragon) ? '#8b5cf6' : fillColor;
       if (shapeId === 'ring') {
         targetCtx.save();
         targetCtx.beginPath();
         targetCtx.arc(x, y, r * 0.92, 0, Math.PI * 2);
         targetCtx.arc(x, y, r * 0.42, 0, Math.PI * 2, true);
-        targetCtx.fillStyle = fillColor;
+        targetCtx.fillStyle = actualFill;
         targetCtx.fill('evenodd');
         targetCtx.beginPath();
         targetCtx.arc(x, y, r * 0.92, 0, Math.PI * 2);
@@ -1069,11 +1378,76 @@
         return;
       }
       drawShapePath(targetCtx, shapeId, x, y, r);
-      targetCtx.fillStyle = fillColor;
+      targetCtx.fillStyle = actualFill;
       targetCtx.fill();
       targetCtx.lineWidth = lineWidth;
       targetCtx.strokeStyle = strokeColor;
       targetCtx.stroke();
+
+      if (shapeId === 'dragon') {
+        targetCtx.save();
+        targetCtx.fillStyle = '#fef08a';
+        targetCtx.beginPath();
+        targetCtx.arc(x - r * 0.32, y - r * 0.2, r * 0.14, 0, Math.PI * 2);
+        targetCtx.arc(x + r * 0.32, y - r * 0.2, r * 0.14, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+    }
+
+    function drawTrailGlyph(targetCtx, trailId, x, y, color, alpha) {
+      targetCtx.save();
+      targetCtx.globalAlpha = Math.max(0, alpha);
+      if (trailId === 'none' || trailId === 'dots' || trailId === 'orb' || trailId === 'dew') {
+        targetCtx.beginPath();
+        targetCtx.arc(x, y, 4.5, 0, Math.PI * 2);
+        targetCtx.fillStyle = color;
+        targetCtx.fill();
+      } else if (trailId === 'bubbles' || trailId === 'mist') {
+        targetCtx.beginPath();
+        targetCtx.arc(x, y, 6.2, 0, Math.PI * 2);
+        targetCtx.strokeStyle = color;
+        targetCtx.lineWidth = 2;
+        targetCtx.stroke();
+      } else if (trailId === 'rings' || trailId === 'pulse' || trailId === 'echo') {
+        targetCtx.beginPath();
+        targetCtx.arc(x, y, 8, 0, Math.PI * 2);
+        targetCtx.strokeStyle = color;
+        targetCtx.lineWidth = 2.2;
+        targetCtx.stroke();
+      } else if (trailId === 'sparks' || trailId === 'lightning' || trailId === 'nova') {
+        targetCtx.beginPath();
+        targetCtx.moveTo(x - 5.5, y - 5.5);
+        targetCtx.lineTo(x + 5.5, y + 5.5);
+        targetCtx.moveTo(x + 5.5, y - 5.5);
+        targetCtx.lineTo(x - 5.5, y + 5.5);
+        targetCtx.strokeStyle = color;
+        targetCtx.lineWidth = 2;
+        targetCtx.stroke();
+      } else if (trailId === 'waves' || trailId === 'ribbon') {
+        targetCtx.beginPath();
+        targetCtx.arc(x, y, 6, 0, Math.PI);
+        targetCtx.strokeStyle = color;
+        targetCtx.lineWidth = 2.2;
+        targetCtx.stroke();
+      } else if (trailId === 'hearts') {
+        drawShapePath(targetCtx, 'heart', x, y, 5.5);
+        targetCtx.fillStyle = color;
+        targetCtx.fill();
+      } else if (trailId === 'diamonds' || trailId === 'prism' || trailId === 'crystal') {
+        drawShapePath(targetCtx, 'diamond', x, y, 6);
+        targetCtx.fillStyle = color;
+        targetCtx.fill();
+      } else if (trailId === 'clovers' || trailId === 'petal' || trailId === 'leaf') {
+        drawShapePath(targetCtx, 'clover', x, y, 5.5);
+        targetCtx.fillStyle = color;
+        targetCtx.fill();
+      } else {
+        drawShapePath(targetCtx, 'star', x, y, 6);
+        targetCtx.fillStyle = color;
+        targetCtx.fill();
+      }
+      targetCtx.restore();
     }
 
     function drawTrailPreview(targetCtx, trailId) {
@@ -1082,48 +1456,7 @@
         { x: 28, y: 26, a: 0.6 },
         { x: 42, y: 18, a: 0.9 }
       ];
-      pts.forEach(p => {
-        targetCtx.save();
-        targetCtx.globalAlpha = p.a;
-        if (trailId === 'none' || trailId === 'dots') {
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-          targetCtx.fillStyle = '#0284c7';
-          targetCtx.fill();
-        } else if (trailId === 'bubbles') {
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-          targetCtx.strokeStyle = '#0284c7';
-          targetCtx.lineWidth = 2;
-          targetCtx.stroke();
-        } else if (trailId === 'rings') {
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, 6.5, 0, Math.PI * 2);
-          targetCtx.strokeStyle = '#0ea5e9';
-          targetCtx.lineWidth = 2.2;
-          targetCtx.stroke();
-        } else if (trailId === 'sparks') {
-          targetCtx.beginPath();
-          targetCtx.moveTo(p.x - 5, p.y - 5);
-          targetCtx.lineTo(p.x + 5, p.y + 5);
-          targetCtx.moveTo(p.x + 5, p.y - 5);
-          targetCtx.lineTo(p.x - 5, p.y + 5);
-          targetCtx.strokeStyle = '#0284c7';
-          targetCtx.lineWidth = 2;
-          targetCtx.stroke();
-        } else if (trailId === 'waves') {
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, 5.5, 0, Math.PI);
-          targetCtx.strokeStyle = '#0284c7';
-          targetCtx.lineWidth = 2.2;
-          targetCtx.stroke();
-        } else {
-          drawShapePath(targetCtx, trailId.replace(/s$/, ''), p.x, p.y, 5.5);
-          targetCtx.fillStyle = '#0284c7';
-          targetCtx.fill();
-        }
-        targetCtx.restore();
-      });
+      pts.forEach(p => drawTrailGlyph(targetCtx, trailId, p.x, p.y, '#0284c7', p.a));
     }
 
     function renderStore() {
@@ -1142,7 +1475,17 @@
         miniCanvas.width = 52;
         miniCanvas.height = 52;
         const mctx = miniCanvas.getContext('2d');
-        drawCharacterShape(mctx, shape.id, 26, 26, 16, '#64748b', '#1e293b', 2);
+        drawCharacterShape(
+          mctx,
+          shape.id,
+          26,
+          26,
+          16,
+          shape.id === 'dragon' ? '#8b5cf6' : '#64748b',
+          '#1e293b',
+          2,
+          true
+        );
 
         const nameEl = document.createElement('div');
         nameEl.className = 'shape-name';
@@ -1328,8 +1671,8 @@
       const msg = document.getElementById('profileMsg');
       msg.style.color = '#059669';
       msg.textContent = currentUser.controlMode === 'mobile'
-        ? '모바일 전용이 ON 되었습니다. (플레이 화면에 조이스틱 표시)'
-        : 'PC 전용이 ON 되었습니다. (키보드 방향키/WASD 이동)';
+        ? '모바일 전용이 ON 되었습니다. (플레이 화면에 조이스틱·순간이동 버튼 표시)'
+        : 'PC 전용이 ON 되었습니다. (키보드 방향키/WASD 이동, SPACE 순간이동)';
     }
 
     function generateRoomCode() {
@@ -1493,6 +1836,8 @@
     }
 
     function startClientSyncedGame(data) {
+      isBossMode = false;
+      bossEntity = null;
       sfxStart();
       trailParticles = [];
       currentMap = MAPS[data.mapIndex] || MAPS[0];
@@ -1526,13 +1871,30 @@
             x: ent.x,
             y: ent.y,
             trail: trailType,
-            isTagger: ent.isTagger,
+            color: ent.isTagger ? '#ef4444' : '#3b82f6',
             alpha: 0.75
           });
         }
       }
-      if (trailParticles.length > 260) {
-        trailParticles.splice(0, trailParticles.length - 260);
+      if (isBossMode && bossEntity && !bossEntity.caught) {
+        const bMoved = Math.hypot(
+          bossEntity.x - (bossEntity.lastTrailX ?? bossEntity.x),
+          bossEntity.y - (bossEntity.lastTrailY ?? bossEntity.y)
+        );
+        if (bMoved >= 8 || bossEntity.lastTrailX === undefined) {
+          bossEntity.lastTrailX = bossEntity.x;
+          bossEntity.lastTrailY = bossEntity.y;
+          trailParticles.push({
+            x: bossEntity.x,
+            y: bossEntity.y,
+            trail: 'flame_tail',
+            color: '#f43f5e',
+            alpha: 0.8
+          });
+        }
+      }
+      if (trailParticles.length > 320) {
+        trailParticles.splice(0, trailParticles.length - 320);
       }
     }
 
@@ -1544,47 +1906,7 @@
           trailParticles.splice(i, 1);
           continue;
         }
-        const color = p.isTagger ? '#ef4444' : '#3b82f6';
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        if (p.trail === 'dots') {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = color;
-          ctx.fill();
-        } else if (p.trail === 'bubbles') {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 6.5, 0, Math.PI * 2);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        } else if (p.trail === 'rings') {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-        } else if (p.trail === 'sparks') {
-          ctx.beginPath();
-          ctx.moveTo(p.x - 6, p.y - 6);
-          ctx.lineTo(p.x + 6, p.y + 6);
-          ctx.moveTo(p.x + 6, p.y - 6);
-          ctx.lineTo(p.x - 6, p.y + 6);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-        } else if (p.trail === 'waves') {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 7, 0, Math.PI);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2.4;
-          ctx.stroke();
-        } else {
-          drawShapePath(ctx, p.trail.replace(/s$/, ''), p.x, p.y, 6.5);
-          ctx.fillStyle = color;
-          ctx.fill();
-        }
-        ctx.restore();
+        drawTrailGlyph(ctx, p.trail, p.x, p.y, p.color, p.alpha);
       }
     }
 
@@ -1592,8 +1914,12 @@
       const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
       const s = String(remainingSeconds % 60).padStart(2, '0');
       document.getElementById('timerText').textContent = `남은 시간: ${m}:${s}`;
-      const aliveRunners = entities.filter(e => !e.isTagger && !e.caught).length;
-      document.getElementById('aliveText').textContent = `남은 도망자: ${aliveRunners}명`;
+      if (isBossMode) {
+        document.getElementById('aliveText').textContent = `보스 상태: ${bossEntity && !bossEntity.caught ? '생존 (1.3배 속도)' : '처치 완료!'}`;
+      } else {
+        const aliveRunners = entities.filter(e => !e.isTagger && !e.caught).length;
+        document.getElementById('aliveText').textContent = `남은 도망자: ${aliveRunners}명`;
+      }
     }
 
     function rectCircleCollide(rx, ry, rw, rh, cx, cy, cr) {
@@ -1625,6 +1951,62 @@
       }
     }
 
+    function getZoneSpeedMultiplier(x, y) {
+      if (!isBossMode || !currentMap || !Array.isArray(currentMap.zones)) return 1;
+      for (const z of currentMap.zones) {
+        if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) {
+          return z.type === 'slow' ? 0.55 : 1.45;
+        }
+      }
+      return 1;
+    }
+
+    function checkAndUsePortal(ent) {
+      if (!isBossMode || !currentMap || !Array.isArray(currentMap.portals)) return;
+      if (Date.now() < portalCooldownMs) return;
+      for (const p of currentMap.portals) {
+        if (Math.hypot(ent.x - p.x, ent.y - p.y) < RADIUS + p.r * 0.65) {
+          ent.x = p.tx;
+          ent.y = p.ty;
+          portalCooldownMs = Date.now() + 900;
+          sfxTeleport();
+          break;
+        }
+      }
+    }
+
+    function findSafeRandomPosition(avoidEnt) {
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const px = 60 + Math.random() * (canvas.width - 120);
+        const py = 60 + Math.random() * (canvas.height - 120);
+        let blocked = false;
+        for (const w of currentMap.walls) {
+          if (rectCircleCollide(w.x, w.y, w.w, w.h, px, py, RADIUS + 8)) {
+            blocked = true;
+            break;
+          }
+        }
+        if (blocked) continue;
+        if (avoidEnt && Math.hypot(px - avoidEnt.x, py - avoidEnt.y) < 150) continue;
+        return { x: px, y: py };
+      }
+      return { x: canvas.width / 2, y: canvas.height / 2 };
+    }
+
+    function triggerTeleportCard() {
+      if (!gameRunning || !isBossMode || isSpectating || !currentUser || !currentUser.hasTeleportCard) return;
+      if (teleportCooldownSec > 0) return;
+      const player = entities[0];
+      if (!player) return;
+
+      const spot = findSafeRandomPosition(bossEntity);
+      player.x = spot.x;
+      player.y = spot.y;
+      teleportCooldownSec = TELEPORT_COOLDOWN_SEC;
+      sfxTeleport();
+      updateTeleportUI();
+    }
+
     function computeLocalInput() {
       const isMobileMode = Boolean(currentUser && currentUser.controlMode === 'mobile');
       let dx = 0, dy = 0;
@@ -1652,12 +2034,41 @@
       document.getElementById('caughtBanner').classList.remove('active');
       document.getElementById('spectateBadge').classList.remove('active');
 
+      const titleEl = document.getElementById('resultTitle');
+      const descEl = document.getElementById('resultDesc');
+
+      if (isBossMode) {
+        if (winner === 'player') {
+          const firstClear = Boolean(currentUser && !currentUser.hasTeleportCard);
+          if (currentUser) {
+            currentUser.wins += 1;
+            currentUser.coins += BOSS_CLEAR_COINS;
+            if (firstClear) {
+              currentUser.hasTeleportCard = true;
+            }
+            persistCurrentUser();
+            refreshLobbyHUD();
+          }
+          sfxWin();
+          titleEl.style.color = '#7c3aed';
+          titleEl.textContent = '보스전 클리어!';
+          descEl.textContent = firstClear
+            ? `보스를 잡았습니다! (+${BOSS_CLEAR_COINS} 코인 & 첫 클리어 보상 '순간이동 카드' 획득!)`
+            : `보스를 잡았습니다! (+${BOSS_CLEAR_COINS} 코인 획득)`;
+        } else {
+          sfxLose();
+          titleEl.style.color = '#ef4444';
+          titleEl.textContent = '보스전 실패!';
+          descEl.textContent = '제한 시간 안에 보스를 잡지 못했습니다.';
+        }
+        document.getElementById('resultBanner').classList.add('active');
+        return;
+      }
+
       const me = netRole === 'guest'
         ? entities.find(e => e.peerId === peer.id)
         : entities[0];
 
-      const titleEl = document.getElementById('resultTitle');
-      const descEl = document.getElementById('resultDesc');
       const userWon = Boolean(me && ((winner === 'tagger' && me.isTagger) || (winner === 'runner' && !me.isTagger)));
 
       if (userWon) {
@@ -1684,7 +2095,7 @@
     }
 
     function endGame(winner) {
-      if (netRole === 'host') {
+      if (!isBossMode && netRole === 'host') {
         guestConns.forEach(c => {
           if (c.open) { try { c.send({ type: 'end', winner }); } catch (e) {} }
         });
@@ -1692,7 +2103,56 @@
       handleSyncedEnd(winner);
     }
 
+    function updateBossEntities() {
+      const player = entities[0];
+      const localInput = computeLocalInput();
+      if (player && !player.caught) {
+        const mult = getZoneSpeedMultiplier(player.x, player.y);
+        moveWithCollision(player, localInput.dx * BASE_SPEED * mult, localInput.dy * BASE_SPEED * mult);
+        checkAndUsePortal(player);
+      }
+
+      if (bossEntity && !bossEntity.caught) {
+        const angleAway = Math.atan2(bossEntity.y - player.y, bossEntity.x - player.x);
+        const dist = Math.hypot(bossEntity.x - player.x, bossEntity.y - player.y);
+        let bdx = 0, bdy = 0;
+
+        if (dist < 320) {
+          bdx = Math.cos(angleAway);
+          bdy = Math.sin(angleAway);
+        } else {
+          bossEntity.changeDirTimer--;
+          if (bossEntity.changeDirTimer <= 0) {
+            const randAng = Math.random() * Math.PI * 2;
+            bossEntity.vx = Math.cos(randAng);
+            bossEntity.vy = Math.sin(randAng);
+            bossEntity.changeDirTimer = 35 + Math.floor(Math.random() * 40);
+          }
+          bdx = bossEntity.vx;
+          bdy = bossEntity.vy;
+        }
+
+        const bMult = getZoneSpeedMultiplier(bossEntity.x, bossEntity.y);
+        moveWithCollision(bossEntity, bdx * BOSS_SPEED * bMult, bdy * BOSS_SPEED * bMult);
+        checkAndUsePortal(bossEntity);
+
+        if (player && Math.hypot(bossEntity.x - player.x, bossEntity.y - player.y) < RADIUS * 1.95) {
+          bossEntity.caught = true;
+          updateHUD();
+          endGame('player');
+          return;
+        }
+      }
+
+      recordTrailsFromEntities();
+    }
+
     function updateEntities() {
+      if (isBossMode) {
+        updateBossEntities();
+        return;
+      }
+
       if (netRole === 'guest') {
         const input = computeLocalInput();
         if (hostConn && hostConn.open) {
@@ -1701,12 +2161,11 @@
         return;
       }
 
-      const tagger = entities.find(e => e.isTagger);
       const localInput = computeLocalInput();
 
       for (const ent of entities) {
         if (ent.caught) continue;
-        const speed = ent.isTagger ? TAGGER_SPEED : BASE_SPEED;
+        const speed = BASE_SPEED;
         let dx = 0, dy = 0;
 
         if (ent.isLocalHost) {
@@ -1729,8 +2188,9 @@
               dx = Math.cos(angle); dy = Math.sin(angle);
             }
           } else {
-            const distToTagger = Math.hypot(ent.x - tagger.x, ent.y - tagger.y);
-            if (distToTagger < 260) {
+            const tagger = entities.find(e => e.isTagger);
+            const distToTagger = tagger ? Math.hypot(ent.x - tagger.x, ent.y - tagger.y) : Infinity;
+            if (tagger && distToTagger < 260) {
               const angle = Math.atan2(ent.y - tagger.y, ent.x - tagger.x);
               dx = Math.cos(angle); dy = Math.sin(angle);
             } else {
@@ -1747,6 +2207,7 @@
         moveWithCollision(ent, dx * speed, dy * speed);
       }
 
+      const tagger = entities.find(e => e.isTagger);
       if (tagger) {
         for (const ent of entities) {
           if (ent.isTagger || ent.caught) continue;
@@ -1780,7 +2241,16 @@
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = '#e2e8f0';
+      if (isBossMode) {
+        const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        bgGrad.addColorStop(0, '#2a0409');
+        bgGrad.addColorStop(0.5, '#120912');
+        bgGrad.addColorStop(1, '#26050b');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      ctx.strokeStyle = isBossMode ? 'rgba(248, 113, 113, 0.14)' : '#e2e8f0';
       ctx.lineWidth = 1;
       for (let x = 0; x < canvas.width; x += 40) {
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
@@ -1789,11 +2259,50 @@
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
       }
 
+      if (isBossMode && currentMap && Array.isArray(currentMap.zones)) {
+        for (const z of currentMap.zones) {
+          ctx.save();
+          if (z.type === 'slow') {
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.26)';
+            ctx.strokeStyle = '#60a5fa';
+          } else {
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+            ctx.strokeStyle = '#facc15';
+          }
+          ctx.fillRect(z.x, z.y, z.w, z.h);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(z.x, z.y, z.w, z.h);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(z.type === 'slow' ? '느림 바닥' : '가속 바닥', z.x + z.w / 2, z.y + z.h / 2 + 4);
+          ctx.restore();
+        }
+      }
+
+      if (isBossMode && currentMap && Array.isArray(currentMap.portals)) {
+        for (const p of currentMap.portals) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#e879f9';
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('포탈', p.x, p.y + 4);
+          ctx.restore();
+        }
+      }
+
       if (currentMap) {
-        ctx.fillStyle = '#475569';
+        ctx.fillStyle = isBossMode ? '#27272a' : '#475569';
         for (const w of currentMap.walls) {
           ctx.fillRect(w.x, w.y, w.w, w.h);
-          ctx.strokeStyle = '#1e293b';
+          ctx.strokeStyle = isBossMode ? '#ef4444' : '#1e293b';
           ctx.lineWidth = 2;
           ctx.strokeRect(w.x, w.y, w.w, w.h);
         }
@@ -1805,16 +2314,24 @@
       for (const ent of entities) {
         if (ent.caught) continue;
         const isMe = Boolean(ent.isLocalHost || (myPeerId && ent.peerId === myPeerId));
-        const fillColor = ent.isTagger ? '#ef4444' : '#3b82f6';
+        const fillColor = isBossMode ? '#38bdf8' : (ent.isTagger ? '#ef4444' : '#3b82f6');
         const borderColor = isMe ? '#facc15' : '#1e293b';
         const lineW = isMe ? 4 : 2;
 
-        drawCharacterShape(ctx, ent.shape || 'circle', ent.x, ent.y, RADIUS, fillColor, borderColor, lineW);
+        drawCharacterShape(ctx, ent.shape || 'circle', ent.x, ent.y, RADIUS, fillColor, borderColor, lineW, false);
 
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = isBossMode ? '#f8fafc' : '#0f172a';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(ent.name, ent.x, ent.y - RADIUS - 6);
+      }
+
+      if (isBossMode && bossEntity && !bossEntity.caught) {
+        drawCharacterShape(ctx, 'octagon', bossEntity.x, bossEntity.y, RADIUS + 4, '#dc2626', '#fef08a', 3, false);
+        ctx.fillStyle = '#fecaca';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`보스 AI (${bossTeleportTimerSec}초 후 순간이동)`, bossEntity.x, bossEntity.y - RADIUS - 10);
       }
     }
 
@@ -1825,11 +2342,98 @@
       animId = requestAnimationFrame(loop);
     }
 
+    function startBossGame() {
+      if (!currentUser || !currentUser.bossUnlocked) return;
+      cleanupNetwork();
+      netRole = 'boss';
+      isBossMode = true;
+      canvas.width = 1040;
+      canvas.height = 680;
+      sfxStart();
+      trailParticles = [];
+      teleportCooldownSec = 0;
+      bossTeleportTimerSec = 10;
+      portalCooldownMs = 0;
+
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+      document.getElementById('caughtBanner').classList.remove('active');
+      document.getElementById('resultBanner').classList.remove('active');
+      document.getElementById('spectateBadge').classList.remove('active');
+      isSpectating = false;
+      refreshLobbyHUD();
+      updateGuideText();
+      updateSoundButtons();
+
+      const bIdx = Math.floor(Math.random() * BOSS_MAPS.length);
+      currentMap = BOSS_MAPS[bIdx];
+      document.getElementById('mapNameText').textContent = `맵: ${currentMap.name}`;
+      document.getElementById('roleText').innerHTML = '내 역할: <span class="hud-tag">보스 사냥꾼</span>';
+
+      entities = [{
+        id: 0,
+        name: currentUser.nickname,
+        isAI: false,
+        isLocalHost: true,
+        peerId: null,
+        shape: currentUser.equippedShape || 'circle',
+        trail: currentUser.equippedTrail || 'none',
+        x: 90,
+        y: 90,
+        isTagger: false,
+        caught: false
+      }];
+
+      bossEntity = {
+        id: 99,
+        name: '보스 AI',
+        isAI: true,
+        x: canvas.width - 110,
+        y: canvas.height - 110,
+        vx: -1,
+        vy: 0,
+        changeDirTimer: 25,
+        caught: false
+      };
+
+      remainingSeconds = 90;
+      updateHUD();
+      updateTeleportUI();
+      gameRunning = true;
+      showScreen('gameScreen');
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!gameRunning) return;
+        remainingSeconds--;
+        if (teleportCooldownSec > 0) teleportCooldownSec--;
+        bossTeleportTimerSec--;
+        if (bossTeleportTimerSec <= 0 && bossEntity && !bossEntity.caught) {
+          const spot = findSafeRandomPosition(entities[0]);
+          bossEntity.x = spot.x;
+          bossEntity.y = spot.y;
+          bossTeleportTimerSec = 10;
+          sfxTeleport();
+        }
+        updateHUD();
+        updateTeleportUI();
+        if (remainingSeconds <= 0) {
+          endGame('timeup');
+        }
+      }, 1000);
+
+      if (animId) cancelAnimationFrame(animId);
+      loop();
+    }
+
     function startHostOrSoloGame(keepExistingNetRole) {
       if (!keepExistingNetRole) {
         cleanupNetwork();
         netRole = 'solo';
       }
+      isBossMode = false;
+      bossEntity = null;
+      canvas.width = 800;
+      canvas.height = 520;
       sfxStart();
       trailParticles = [];
       document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
@@ -1840,6 +2444,7 @@
       refreshLobbyHUD();
       updateGuideText();
       updateSoundButtons();
+      updateTeleportUI();
 
       const mapIndex = Math.floor(Math.random() * MAPS.length);
       currentMap = MAPS[mapIndex];
@@ -1928,6 +2533,10 @@
     function leaveGame() {
       sfxClick();
       gameRunning = false;
+      isBossMode = false;
+      bossEntity = null;
+      canvas.width = 800;
+      canvas.height = 520;
       trailParticles = [];
       if (timerInterval) clearInterval(timerInterval);
       if (animId) cancelAnimationFrame(animId);
@@ -1947,6 +2556,9 @@
 
     document.getElementById('btnOpenStore').addEventListener('click', openStoreModal);
     document.getElementById('btnOpenProfile').addEventListener('click', openProfileModal);
+    document.getElementById('btnOpenCode').addEventListener('click', openCodeModal);
+    document.getElementById('btnApplySecretCode').addEventListener('click', applySecretCode);
+    document.getElementById('btnOpenBossTop').addEventListener('click', startBossGame);
     document.getElementById('btnLogout').addEventListener('click', logout);
 
     document.getElementById('boxCreateRoom').addEventListener('click', openHostRoomFlow);
@@ -1972,7 +2584,8 @@
     document.getElementById('btnResultLeave').addEventListener('click', leaveGame);
     document.getElementById('btnPlayAgain').addEventListener('click', () => {
       sfxClick();
-      if (netRole === 'host') startHostOrSoloGame(true);
+      if (isBossMode) startBossGame();
+      else if (netRole === 'host') startHostOrSoloGame(true);
       else if (netRole === 'solo') startHostOrSoloGame(false);
       else leaveGame();
     });
@@ -1984,9 +2597,17 @@
       updateJoystickVisibility();
     });
 
+    mobileTeleportBtn.addEventListener('click', triggerTeleportCard);
+
     window.addEventListener('keydown', e => {
-      keys[e.key.toLowerCase()] = true;
-      if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (e.code === 'Space' && gameRunning && isBossMode) {
+        e.preventDefault();
+        triggerTeleportCard();
+        return;
+      }
+      if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) {
         e.preventDefault();
       }
     });
