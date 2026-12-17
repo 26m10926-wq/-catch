@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>2D 술래잡기 온라인</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', 'Malgun Gothic', sans-serif; }
     body {
@@ -184,7 +185,7 @@
       padding: 26px;
       border-radius: 20px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       max-height: 88vh;
       overflow-y: auto;
       text-align: center;
@@ -201,7 +202,17 @@
       border: 2px dashed #38bdf8;
       padding: 14px;
       border-radius: 12px;
-      margin: 16px 0;
+      margin: 14px 0;
+    }
+    .room-players-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #334155;
+      text-align: left;
     }
     .modal-card input[type="text"],
     .modal-card input[type="password"] {
@@ -428,17 +439,17 @@
       <div id="boxCreateRoom" class="menu-box">
         <div class="icon">🏠</div>
         <h2>방 만들기</h2>
-        <p>6~8자리 무작위 방 코드를 생성합니다.</p>
+        <p>친구와 함께할 6~8자리 방 코드를 생성합니다.</p>
       </div>
       <div id="boxJoinRoom" class="menu-box">
         <div class="icon">🚪</div>
         <h2>방 들어가기</h2>
-        <p>친구에게 받은 방 코드를 입력하세요.</p>
+        <p>친구가 만든 방 코드로 실시간 접속합니다.</p>
       </div>
       <div id="boxPlayAI" class="menu-box">
         <div class="icon">🤖</div>
         <h2>AI와 플레이</h2>
-        <p>AI 3명과 함께 무작위 맵에서 술래잡기!</p>
+        <p>혼자 AI 3명과 무작위 맵에서 술래잡기!</p>
       </div>
     </div>
   </div>
@@ -446,11 +457,12 @@
   <!-- 모달: 방 만들기 -->
   <div id="createRoomModal" class="modal-overlay">
     <div class="modal-card">
-      <h3>방이 만들어졌습니다!</h3>
-      <p style="font-size:14px; color:#64748b;">아래 숫자를 친구에게 알려주세요. (승리 시 +30 코인)</p>
+      <h3>실시간 방이 만들어졌습니다!</h3>
+      <p style="font-size:14px; color:#64748b;">친구가 아래 숫자를 입력해 들어올 때까지 기다리거나 바로 시작하세요.</p>
       <div id="createdCode" class="room-code-display">000000</div>
-      <button type="button" id="btnStartCreatedRoom" class="btn btn-primary">AI 3명과 바로 시작하기</button>
-      <button type="button" class="btn btn-guest close-modal-btn">닫기</button>
+      <div id="hostRoomStatus" class="room-players-box">접속 연결 준비 중...</div>
+      <button type="button" id="btnStartCreatedRoom" class="btn btn-primary">친구·AI와 게임 시작하기</button>
+      <button type="button" class="btn btn-guest close-modal-btn">방 닫기</button>
     </div>
   </div>
 
@@ -458,9 +470,10 @@
   <div id="joinRoomModal" class="modal-overlay">
     <div class="modal-card">
       <h3>방 들어가기</h3>
-      <p style="font-size:14px; color:#64748b;">방 만든 사람의 6~8자리 숫자를 입력하세요.</p>
+      <p style="font-size:14px; color:#64748b;">친구가 만든 6~8자리 숫자를 입력하세요.</p>
       <input type="text" id="joinCodeInput" class="code-input" placeholder="예: 123456" maxlength="8" />
       <div id="joinMsg" class="auth-msg"></div>
+      <div id="guestRoomStatus" class="room-players-box" style="display:none;">방 연결 중...</div>
       <button type="button" id="btnConfirmJoinRoom" class="btn btn-primary">입장하기</button>
       <button type="button" class="btn btn-guest close-modal-btn">닫기</button>
     </div>
@@ -567,6 +580,7 @@
     const USERS_KEY = 'tag_game_users_v2';
     const SHAPE_PRICE = 150;
     const WIN_REWARD_COINS = 30;
+    const PEER_PREFIX = 'tag2d_room_v1_';
 
     const SHAPES = [
       { id: 'circle', name: '기본 원형' },
@@ -651,18 +665,20 @@
     let gameRunning = false;
     let isSpectating = false;
 
-    function safeStorageGet() {
-      try {
-        return JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
-      } catch (e) {
-        return {};
-      }
-    }
+    /* 멀티플레이 상태 */
+    let netRole = 'solo'; // 'solo' | 'host' | 'guest'
+    let peer = null;
+    let hostConn = null;
+    let guestConns = [];
+    let connectedFriends = {}; // peerId -> { name, shape, dx, dy }
+    let myInputVec = { x: 0, y: 0 };
+    let syncedState = null;
 
+    function safeStorageGet() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch (e) { return {}; }
+    }
     function safeStorageSet(obj) {
-      try {
-        localStorage.setItem(USERS_KEY, JSON.stringify(obj));
-      } catch (e) {}
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(obj)); } catch (e) {}
     }
 
     function persistCurrentUser() {
@@ -683,9 +699,7 @@
     function resetJoystick() {
       activeJoystickPointerId = null;
       joystickVector = { x: 0, y: 0 };
-      if (joyKnob) {
-        joyKnob.style.transform = 'translate(0px, 0px)';
-      }
+      if (joyKnob) joyKnob.style.transform = 'translate(0px, 0px)';
     }
 
     function updateJoystickVisibility() {
@@ -736,23 +750,12 @@
       const id = document.getElementById('authId').value.trim();
       const pw = document.getElementById('authPw').value.trim();
       const msg = document.getElementById('authMsg');
-      if (!id || !pw) {
-        msg.textContent = '아이디와 비밀번호를 입력하세요.';
-        return;
-      }
+      if (!id || !pw) { msg.textContent = '아이디와 비밀번호를 입력하세요.'; return; }
       const users = safeStorageGet();
-      if (users[id]) {
-        msg.textContent = '이미 존재하는 아이디입니다.';
-        return;
-      }
+      if (users[id]) { msg.textContent = '이미 존재하는 아이디입니다.'; return; }
       const newUser = {
-        pw,
-        nickname: id,
-        wins: 0,
-        coins: 0,
-        ownedShapes: ['circle'],
-        equippedShape: 'circle',
-        controlMode: 'pc'
+        pw, nickname: id, wins: 0, coins: 0,
+        ownedShapes: ['circle'], equippedShape: 'circle', controlMode: 'pc'
       };
       users[id] = newUser;
       safeStorageSet(users);
@@ -771,9 +774,7 @@
       }
       const u = users[id];
       currentUser = {
-        id,
-        isGuest: false,
-        pw: u.pw,
+        id, isGuest: false, pw: u.pw,
         nickname: u.nickname || id,
         wins: u.wins || 0,
         coins: typeof u.coins === 'number' ? u.coins : 0,
@@ -786,20 +787,14 @@
 
     function handleGuest() {
       currentUser = {
-        id: 'guest',
-        isGuest: true,
-        pw: '',
-        nickname: '게스트',
-        wins: 0,
-        coins: 0,
-        ownedShapes: ['circle'],
-        equippedShape: 'circle',
-        controlMode: 'pc'
+        id: 'guest', isGuest: true, pw: '', nickname: '게스트',
+        wins: 0, coins: 0, ownedShapes: ['circle'], equippedShape: 'circle', controlMode: 'pc'
       };
       enterLobby();
     }
 
     function logout() {
+      cleanupNetwork();
       currentUser = null;
       document.getElementById('authId').value = '';
       document.getElementById('authPw').value = '';
@@ -852,9 +847,7 @@
         }
         targetCtx.closePath();
       } else if (shapeId === 'star') {
-        const spikes = 5;
-        const outerR = r * 1.15;
-        const innerR = r * 0.52;
+        const spikes = 5, outerR = r * 1.15, innerR = r * 0.52;
         for (let i = 0; i < spikes * 2; i++) {
           const rad = i % 2 === 0 ? outerR : innerR;
           const ang = -Math.PI / 2 + (i * Math.PI) / spikes;
@@ -871,8 +864,7 @@
         targetCtx.bezierCurveTo(x + r * 1.15, topY - r * 0.85, x + r * 1.35, y + r * 0.15, x, y + r * 0.95);
         targetCtx.closePath();
       } else if (shapeId === 'cross') {
-        const arm = r * 0.42;
-        const len = r * 1.08;
+        const arm = r * 0.42, len = r * 1.08;
         targetCtx.moveTo(x - arm, y - len);
         targetCtx.lineTo(x + arm, y - len);
         targetCtx.lineTo(x + arm, y - arm);
@@ -887,15 +879,8 @@
         targetCtx.lineTo(x - arm, y - arm);
         targetCtx.closePath();
       } else if (shapeId === 'clover') {
-        const leafR = r * 0.52;
-        const dist = r * 0.52;
-        const centers = [
-          [x, y - dist],
-          [x + dist, y],
-          [x, y + dist],
-          [x - dist, y]
-        ];
-        centers.forEach(([cx, cy]) => {
+        const leafR = r * 0.52, dist = r * 0.52;
+        [[x, y - dist], [x + dist, y], [x, y + dist], [x - dist, y]].forEach(([cx, cy]) => {
           targetCtx.moveTo(cx + leafR, cy);
           targetCtx.arc(cx, cy, leafR, 0, Math.PI * 2);
         });
@@ -918,7 +903,6 @@
         targetCtx.restore();
         return;
       }
-
       drawShapePath(targetCtx, shapeId, x, y, r);
       targetCtx.fillStyle = fillColor;
       targetCtx.fill();
@@ -1025,11 +1009,7 @@
     function saveNickname() {
       const nextNick = document.getElementById('profileNicknameInput').value.trim();
       const msg = document.getElementById('profileMsg');
-      if (!nextNick) {
-        msg.style.color = '#ef4444';
-        msg.textContent = '닉네임을 입력해 주세요.';
-        return;
-      }
+      if (!nextNick) { msg.style.color = '#ef4444'; msg.textContent = '닉네임을 입력해 주세요.'; return; }
       currentUser.nickname = nextNick;
       persistCurrentUser();
       refreshLobbyHUD();
@@ -1040,16 +1020,8 @@
     function savePassword() {
       const nextPw = document.getElementById('profileNewPwInput').value.trim();
       const msg = document.getElementById('profileMsg');
-      if (currentUser.isGuest) {
-        msg.style.color = '#ef4444';
-        msg.textContent = '게스트 계정은 비밀번호를 변경할 수 없습니다.';
-        return;
-      }
-      if (!nextPw) {
-        msg.style.color = '#ef4444';
-        msg.textContent = '새 비밀번호를 입력해 주세요.';
-        return;
-      }
+      if (currentUser.isGuest) { msg.style.color = '#ef4444'; msg.textContent = '게스트 계정은 비밀번호를 변경할 수 없습니다.'; return; }
+      if (!nextPw) { msg.style.color = '#ef4444'; msg.textContent = '새 비밀번호를 입력해 주세요.'; return; }
       currentUser.pw = nextPw;
       document.getElementById('profileNewPwInput').value = '';
       persistCurrentUser();
@@ -1074,16 +1046,187 @@
     function generateRoomCode() {
       const length = Math.floor(Math.random() * 3) + 6;
       let code = '';
-      for (let i = 0; i < length; i++) {
-        code += Math.floor(Math.random() * 10);
-      }
+      for (let i = 0; i < length; i++) code += Math.floor(Math.random() * 10);
       return code;
+    }
+
+    function cleanupNetwork() {
+      if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
+      guestConns.forEach(c => { try { c.close(); } catch (e) {} });
+      guestConns = [];
+      connectedFriends = {};
+      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+      netRole = 'solo';
+      syncedState = null;
     }
 
     function closeModals() {
       document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+      if (!gameRunning) cleanupNetwork();
     }
 
+    /* ===========================
+       실시간 멀티플레이 (PeerJS)
+       =========================== */
+    function updateHostRoomStatus() {
+      const names = Object.values(connectedFriends).map(f => f.name);
+      const el = document.getElementById('hostRoomStatus');
+      if (!el) return;
+      if (names.length === 0) {
+        el.textContent = '방 생성 완료! 친구가 방 코드를 입력해 들어오길 기다리는 중... (빈 자리는 AI가 채웁니다)';
+      } else {
+        el.textContent = `접속한 친구 (${names.length}명): ${names.join(', ')}`;
+      }
+    }
+
+    function openHostRoomFlow() {
+      cleanupNetwork();
+      netRole = 'host';
+      const code = generateRoomCode();
+      document.getElementById('createdCode').textContent = code;
+      document.getElementById('hostRoomStatus').textContent = '실시간 방 서버 연결 중...';
+      document.getElementById('createRoomModal').classList.add('active');
+
+      peer = new Peer(PEER_PREFIX + code);
+      peer.on('open', () => {
+        updateHostRoomStatus();
+      });
+      peer.on('connection', conn => {
+        guestConns.push(conn);
+        conn.on('data', data => {
+          if (!data) return;
+          if (data.type === 'hello') {
+            connectedFriends[conn.peer] = {
+              name: data.name || '친구',
+              shape: data.shape || 'circle',
+              dx: 0, dy: 0
+            };
+            updateHostRoomStatus();
+            if (gameRunning && netRole === 'host') {
+              conn.send({ type: 'start', mapIndex: MAPS.indexOf(currentMap), entities, remainingSeconds });
+            }
+          } else if (data.type === 'input') {
+            if (connectedFriends[conn.peer]) {
+              connectedFriends[conn.peer].dx = data.dx || 0;
+              connectedFriends[conn.peer].dy = data.dy || 0;
+            }
+          }
+        });
+        conn.on('close', () => {
+          delete connectedFriends[conn.peer];
+          guestConns = guestConns.filter(c => c !== conn);
+          updateHostRoomStatus();
+        });
+      });
+      peer.on('error', () => {
+        document.getElementById('hostRoomStatus').textContent = '연결 중 문제가 생겼습니다. 방을 닫고 다시 시도해 주세요.';
+      });
+    }
+
+    function openGuestRoomFlow() {
+      cleanupNetwork();
+      netRole = 'guest';
+      document.getElementById('joinCodeInput').value = '';
+      document.getElementById('joinMsg').textContent = '';
+      const statusEl = document.getElementById('guestRoomStatus');
+      statusEl.style.display = 'none';
+      statusEl.textContent = '';
+      document.getElementById('joinRoomModal').classList.add('active');
+    }
+
+    function connectGuestToRoom() {
+      const code = document.getElementById('joinCodeInput').value.trim();
+      const msg = document.getElementById('joinMsg');
+      const statusEl = document.getElementById('guestRoomStatus');
+      if (!/^\d{6,8}$/.test(code)) {
+        msg.textContent = '6~8자리의 숫자만 입력해 주세요.';
+        return;
+      }
+      msg.textContent = '';
+      statusEl.style.display = 'block';
+      statusEl.textContent = '친구 방에 접속하는 중...';
+
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      peer = new Peer();
+      peer.on('open', () => {
+        hostConn = peer.connect(PEER_PREFIX + code);
+        hostConn.on('open', () => {
+          statusEl.textContent = '방 연결 완료! 방장이 게임을 시작할 때까지 기다려 주세요.';
+          hostConn.send({
+            type: 'hello',
+            name: currentUser ? currentUser.nickname : '친구',
+            shape: currentUser ? currentUser.equippedShape : 'circle'
+          });
+        });
+        hostConn.on('data', data => {
+          if (!data) return;
+          if (data.type === 'start') {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+            startClientSyncedGame(data);
+          } else if (data.type === 'state') {
+            syncedState = data;
+            entities = data.entities;
+            remainingSeconds = data.remainingSeconds;
+            updateHUD();
+            const me = entities.find(e => e.peerId === peer.id);
+            if (me) {
+              const roleEl = document.getElementById('roleText');
+              roleEl.innerHTML = me.isTagger
+                ? '내 역할: <span class="hud-tag">술래(빨강)</span>'
+                : '내 역할: <span class="hud-runner">도망자(파랑)</span>';
+              if (me.caught && !isSpectating && !document.getElementById('caughtBanner').classList.contains('active')) {
+                document.getElementById('caughtBanner').classList.add('active');
+                updateJoystickVisibility();
+              }
+            }
+          } else if (data.type === 'end') {
+            handleSyncedEnd(data.winner);
+          }
+        });
+        hostConn.on('error', () => {
+          statusEl.textContent = '방을 찾을 수 없거나 연결에 실패했습니다. 코드를 확인해 주세요.';
+        });
+      });
+      peer.on('error', () => {
+        statusEl.textContent = '네트워크 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+      });
+    }
+
+    function broadcastStateToGuests() {
+      if (netRole !== 'host' || guestConns.length === 0) return;
+      const payload = {
+        type: 'state',
+        entities,
+        remainingSeconds
+      };
+      guestConns.forEach(c => {
+        if (c.open) {
+          try { c.send(payload); } catch (e) {}
+        }
+      });
+    }
+
+    function startClientSyncedGame(data) {
+      currentMap = MAPS[data.mapIndex] || MAPS[0];
+      entities = data.entities || [];
+      remainingSeconds = data.remainingSeconds || 180;
+      document.getElementById('mapNameText').textContent = `맵: ${currentMap.name}`;
+      document.getElementById('caughtBanner').classList.remove('active');
+      document.getElementById('resultBanner').classList.remove('active');
+      document.getElementById('spectateBadge').classList.remove('active');
+      isSpectating = false;
+      refreshLobbyHUD();
+      updateGuideText();
+      updateHUD();
+      gameRunning = true;
+      showScreen('gameScreen');
+      if (animId) cancelAnimationFrame(animId);
+      loop();
+    }
+
+    /* ===========================
+       게임 로직
+       =========================== */
     function updateHUD() {
       const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
       const s = String(remainingSeconds % 60).padStart(2, '0');
@@ -1121,7 +1264,26 @@
       }
     }
 
-    function endGame(winner) {
+    function computeLocalInput() {
+      const isMobileMode = Boolean(currentUser && currentUser.controlMode === 'mobile');
+      let dx = 0, dy = 0;
+      if (isMobileMode) {
+        dx = joystickVector.x;
+        dy = joystickVector.y;
+      } else {
+        if (keys['arrowup'] || keys['w']) dy -= 1;
+        if (keys['arrowdown'] || keys['s']) dy += 1;
+        if (keys['arrowleft'] || keys['a']) dx -= 1;
+        if (keys['arrowright'] || keys['d']) dx += 1;
+        if (dx !== 0 && dy !== 0) {
+          const len = Math.hypot(dx, dy);
+          dx /= len; dy /= len;
+        }
+      }
+      return { dx, dy };
+    }
+
+    function handleSyncedEnd(winner) {
       gameRunning = false;
       updateJoystickVisibility();
       if (timerInterval) clearInterval(timerInterval);
@@ -1129,14 +1291,15 @@
       document.getElementById('caughtBanner').classList.remove('active');
       document.getElementById('spectateBadge').classList.remove('active');
 
-      const me = entities[0];
+      const me = netRole === 'guest'
+        ? entities.find(e => e.peerId === peer.id)
+        : entities[0];
+
       const titleEl = document.getElementById('resultTitle');
       const descEl = document.getElementById('resultDesc');
-      const userWon = (winner === 'tagger' && me.isTagger) || (winner === 'runner' && !me.isTagger);
+      const userWon = Boolean(me && ((winner === 'tagger' && me.isTagger) || (winner === 'runner' && !me.isTagger)));
 
-      if (userWon) {
-        rewardWin();
-      }
+      if (userWon) rewardWin();
 
       if (winner === 'tagger') {
         titleEl.style.color = '#ef4444';
@@ -1154,34 +1317,41 @@
       document.getElementById('resultBanner').classList.add('active');
     }
 
+    function endGame(winner) {
+      if (netRole === 'host') {
+        guestConns.forEach(c => {
+          if (c.open) { try { c.send({ type: 'end', winner }); } catch (e) {} }
+        });
+      }
+      handleSyncedEnd(winner);
+    }
+
     function updateEntities() {
+      if (netRole === 'guest') {
+        const input = computeLocalInput();
+        if (hostConn && hostConn.open) {
+          try { hostConn.send({ type: 'input', dx: input.dx, dy: input.dy }); } catch (e) {}
+        }
+        return;
+      }
+
       const tagger = entities.find(e => e.isTagger);
-      const isMobileMode = Boolean(currentUser && currentUser.controlMode === 'mobile');
+      const localInput = computeLocalInput();
 
       for (const ent of entities) {
         if (ent.caught) continue;
         const speed = ent.isTagger ? TAGGER_SPEED : BASE_SPEED;
         let dx = 0, dy = 0;
 
-        if (!ent.isAI) {
-          if (isMobileMode) {
-            dx = joystickVector.x;
-            dy = joystickVector.y;
-          } else {
-            if (keys['arrowup'] || keys['w']) dy -= 1;
-            if (keys['arrowdown'] || keys['s']) dy += 1;
-            if (keys['arrowleft'] || keys['a']) dx -= 1;
-            if (keys['arrowright'] || keys['d']) dx += 1;
-            if (dx !== 0 && dy !== 0) {
-              const len = Math.hypot(dx, dy);
-              dx /= len; dy /= len;
-            }
-          }
-          moveWithCollision(ent, dx * speed, dy * speed);
+        if (ent.isLocalHost) {
+          dx = localInput.dx;
+          dy = localInput.dy;
+        } else if (ent.peerId && connectedFriends[ent.peerId]) {
+          dx = connectedFriends[ent.peerId].dx;
+          dy = connectedFriends[ent.peerId].dy;
         } else {
           if (ent.isTagger) {
-            let target = null;
-            let minDist = Infinity;
+            let target = null, minDist = Infinity;
             for (const other of entities) {
               if (!other.isTagger && !other.caught) {
                 const d = Math.hypot(other.x - ent.x, other.y - ent.y);
@@ -1190,47 +1360,51 @@
             }
             if (target) {
               const angle = Math.atan2(target.y - ent.y, target.x - ent.x);
-              dx = Math.cos(angle);
-              dy = Math.sin(angle);
+              dx = Math.cos(angle); dy = Math.sin(angle);
             }
           } else {
             const distToTagger = Math.hypot(ent.x - tagger.x, ent.y - tagger.y);
             if (distToTagger < 260) {
               const angle = Math.atan2(ent.y - tagger.y, ent.x - tagger.x);
-              dx = Math.cos(angle);
-              dy = Math.sin(angle);
+              dx = Math.cos(angle); dy = Math.sin(angle);
             } else {
               ent.changeDirTimer--;
               if (ent.changeDirTimer <= 0) {
                 const rAngle = Math.random() * Math.PI * 2;
-                ent.vx = Math.cos(rAngle);
-                ent.vy = Math.sin(rAngle);
+                ent.vx = Math.cos(rAngle); ent.vy = Math.sin(rAngle);
                 ent.changeDirTimer = 45 + Math.floor(Math.random() * 45);
               }
               dx = ent.vx; dy = ent.vy;
             }
           }
-          moveWithCollision(ent, dx * speed, dy * speed);
+        }
+        moveWithCollision(ent, dx * speed, dy * speed);
+      }
+
+      if (tagger) {
+        for (const ent of entities) {
+          if (ent.isTagger || ent.caught) continue;
+          const dist = Math.hypot(ent.x - tagger.x, ent.y - tagger.y);
+          if (dist < RADIUS * 1.9) {
+            ent.caught = true;
+            updateHUD();
+
+            if (ent.isLocalHost) {
+              document.getElementById('caughtBanner').classList.add('active');
+              updateJoystickVisibility();
+            }
+
+            const alive = entities.filter(e => !e.isTagger && !e.caught).length;
+            if (alive === 0) {
+              endGame('tagger');
+              return;
+            }
+          }
         }
       }
 
-      for (const ent of entities) {
-        if (ent.isTagger || ent.caught) continue;
-        const dist = Math.hypot(ent.x - tagger.x, ent.y - tagger.y);
-        if (dist < RADIUS * 1.9) {
-          ent.caught = true;
-          updateHUD();
-
-          if (!ent.isAI) {
-            document.getElementById('caughtBanner').classList.add('active');
-            updateJoystickVisibility();
-          }
-
-          const alive = entities.filter(e => !e.isTagger && !e.caught).length;
-          if (alive === 0) {
-            endGame('tagger');
-          }
-        }
+      if (netRole === 'host') {
+        broadcastStateToGuests();
       }
     }
 
@@ -1246,19 +1420,23 @@
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
       }
 
-      ctx.fillStyle = '#475569';
-      for (const w of currentMap.walls) {
-        ctx.fillRect(w.x, w.y, w.w, w.h);
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(w.x, w.y, w.w, w.h);
+      if (currentMap) {
+        ctx.fillStyle = '#475569';
+        for (const w of currentMap.walls) {
+          ctx.fillRect(w.x, w.y, w.w, w.h);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(w.x, w.y, w.w, w.h);
+        }
       }
 
+      const myPeerId = peer ? peer.id : null;
       for (const ent of entities) {
         if (ent.caught) continue;
+        const isMe = Boolean(ent.isLocalHost || (myPeerId && ent.peerId === myPeerId));
         const fillColor = ent.isTagger ? '#ef4444' : '#3b82f6';
-        const borderColor = ent.isAI ? '#1e293b' : '#facc15';
-        const lineW = ent.isAI ? 2 : 4;
+        const borderColor = isMe ? '#facc15' : '#1e293b';
+        const lineW = isMe ? 4 : 2;
 
         drawCharacterShape(ctx, ent.shape || 'circle', ent.x, ent.y, RADIUS, fillColor, borderColor, lineW);
 
@@ -1276,8 +1454,12 @@
       animId = requestAnimationFrame(loop);
     }
 
-    function startGameWithAI() {
-      closeModals();
+    function startHostOrSoloGame(keepExistingNetRole) {
+      if (!keepExistingNetRole) {
+        cleanupNetwork();
+        netRole = 'solo';
+      }
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
       document.getElementById('caughtBanner').classList.remove('active');
       document.getElementById('resultBanner').classList.remove('active');
       document.getElementById('spectateBadge').classList.remove('active');
@@ -1285,7 +1467,8 @@
       refreshLobbyHUD();
       updateGuideText();
 
-      currentMap = MAPS[Math.floor(Math.random() * MAPS.length)];
+      const mapIndex = Math.floor(Math.random() * MAPS.length);
+      currentMap = MAPS[mapIndex];
       document.getElementById('mapNameText').textContent = `맵: ${currentMap.name}`;
 
       const spawnPoints = [
@@ -1295,17 +1478,27 @@
         { x: canvas.width - 50, y: canvas.height - 50 }
       ];
 
-      const taggerIdx = Math.floor(Math.random() * 4);
       const myName = currentUser ? currentUser.nickname : '나';
       const myShape = currentUser ? currentUser.equippedShape : 'circle';
+      const friendEntries = Object.entries(connectedFriends);
 
-      entities = [
-        { id: 0, name: myName, isAI: false, shape: myShape },
-        { id: 1, name: 'AI 1', isAI: true, shape: 'circle' },
-        { id: 2, name: 'AI 2', isAI: true, shape: 'circle' },
-        { id: 3, name: 'AI 3', isAI: true, shape: 'circle' }
-      ].map((p, i) => ({
+      const slots = [
+        { name: myName, isAI: false, isLocalHost: true, peerId: null, shape: myShape }
+      ];
+
+      friendEntries.slice(0, 3).forEach(([pId, info]) => {
+        slots.push({ name: info.name, isAI: false, isLocalHost: false, peerId: pId, shape: info.shape || 'circle' });
+      });
+
+      let aiNum = 1;
+      while (slots.length < 4) {
+        slots.push({ name: `AI ${aiNum++}`, isAI: true, isLocalHost: false, peerId: null, shape: 'circle' });
+      }
+
+      const taggerIdx = Math.floor(Math.random() * 4);
+      entities = slots.map((p, i) => ({
         ...p,
+        id: i,
         x: spawnPoints[i].x,
         y: spawnPoints[i].y,
         isTagger: i === taggerIdx,
@@ -1328,9 +1521,17 @@
       gameRunning = true;
       showScreen('gameScreen');
 
+      if (netRole === 'host') {
+        guestConns.forEach(c => {
+          if (c.open) {
+            try { c.send({ type: 'start', mapIndex, entities, remainingSeconds }); } catch (e) {}
+          }
+        });
+      }
+
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
-        if (!gameRunning) return;
+        if (!gameRunning || netRole === 'guest') return;
         remainingSeconds--;
         updateHUD();
         if (remainingSeconds <= 0) {
@@ -1346,6 +1547,7 @@
       gameRunning = false;
       if (timerInterval) clearInterval(timerInterval);
       if (animId) cancelAnimationFrame(animId);
+      cleanupNetwork();
       document.getElementById('caughtBanner').classList.remove('active');
       document.getElementById('resultBanner').classList.remove('active');
       document.getElementById('spectateBadge').classList.remove('active');
@@ -1361,29 +1563,13 @@
     document.getElementById('btnOpenProfile').addEventListener('click', openProfileModal);
     document.getElementById('btnLogout').addEventListener('click', logout);
 
-    document.getElementById('boxCreateRoom').addEventListener('click', () => {
-      const code = generateRoomCode();
-      document.getElementById('createdCode').textContent = code;
-      document.getElementById('createRoomModal').classList.add('active');
-    });
-    document.getElementById('btnStartCreatedRoom').addEventListener('click', startGameWithAI);
+    document.getElementById('boxCreateRoom').addEventListener('click', openHostRoomFlow);
+    document.getElementById('btnStartCreatedRoom').addEventListener('click', () => startHostOrSoloGame(true));
 
-    document.getElementById('boxJoinRoom').addEventListener('click', () => {
-      document.getElementById('joinCodeInput').value = '';
-      document.getElementById('joinMsg').textContent = '';
-      document.getElementById('joinRoomModal').classList.add('active');
-    });
-    document.getElementById('btnConfirmJoinRoom').addEventListener('click', () => {
-      const input = document.getElementById('joinCodeInput').value.trim();
-      const msg = document.getElementById('joinMsg');
-      if (!/^\d{6,8}$/.test(input)) {
-        msg.textContent = '6~8자리의 숫자만 입력해 주세요.';
-        return;
-      }
-      startGameWithAI();
-    });
+    document.getElementById('boxJoinRoom').addEventListener('click', openGuestRoomFlow);
+    document.getElementById('btnConfirmJoinRoom').addEventListener('click', connectGuestToRoom);
 
-    document.getElementById('boxPlayAI').addEventListener('click', startGameWithAI);
+    document.getElementById('boxPlayAI').addEventListener('click', () => startHostOrSoloGame(false));
 
     document.querySelectorAll('.close-modal-btn').forEach(btn => {
       btn.addEventListener('click', closeModals);
@@ -1398,7 +1584,11 @@
     document.getElementById('btnSpectateLeave').addEventListener('click', leaveGame);
     document.getElementById('btnCaughtLeave').addEventListener('click', leaveGame);
     document.getElementById('btnResultLeave').addEventListener('click', leaveGame);
-    document.getElementById('btnPlayAgain').addEventListener('click', startGameWithAI);
+    document.getElementById('btnPlayAgain').addEventListener('click', () => {
+      if (netRole === 'host') startHostOrSoloGame(true);
+      else if (netRole === 'solo') startHostOrSoloGame(false);
+      else leaveGame();
+    });
     document.getElementById('btnChooseSpectate').addEventListener('click', () => {
       isSpectating = true;
       document.getElementById('caughtBanner').classList.remove('active');
