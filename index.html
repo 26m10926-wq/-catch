@@ -191,8 +191,17 @@
       text-align: center;
       box-shadow: 0 20px 40px rgba(0,0,0,0.22);
     }
-    .modal-card.wide { max-width: 660px; }
+    .modal-card.wide { max-width: 700px; }
     .modal-card h3 { font-size: 22px; color: #0284c7; margin-bottom: 10px; }
+    .store-section-title {
+      text-align: left;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 14px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
     .room-code-display {
       font-size: 32px;
       font-weight: 800;
@@ -234,8 +243,8 @@
     .store-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-      gap: 12px;
-      margin: 16px 0 18px;
+      gap: 10px;
+      margin: 12px 0 16px;
     }
     .shape-item {
       border: 2px solid #e2e8f0;
@@ -245,11 +254,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .shape-item.equipped { border-color: #0284c7; background: #f0f9ff; }
-    .shape-name { font-size: 13px; font-weight: 700; color: #1e293b; }
-    .shape-price { font-size: 12px; font-weight: 700; color: #b45309; }
+    .shape-name { font-size: 12.5px; font-weight: 700; color: #1e293b; }
+    .shape-price { font-size: 11.5px; font-weight: 700; color: #b45309; }
     .shape-btn {
       width: 100%;
       padding: 6px 8px;
@@ -314,7 +323,7 @@
       margin-bottom: 10px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .hud-tag { color: #ef4444; }
     .hud-runner { color: #2563eb; }
@@ -429,6 +438,7 @@
       <span id="userDisplay">플레이어</span>
       <span id="winDisplay" style="color:#0284c7;">승리 0회</span>
       <span id="coinDisplay" class="coin-pill">🪙 0 코인</span>
+      <button type="button" id="btnToggleSoundLobby" class="mini-box-btn">🔊 소리 ON</button>
       <button type="button" id="btnOpenStore" class="mini-box-btn">🛍️ 스토어</button>
       <button type="button" id="btnOpenProfile" class="mini-box-btn">⚙️ 프로필 꾸미기</button>
       <button type="button" id="btnLogout" class="logout-btn">로그아웃</button>
@@ -449,7 +459,7 @@
       <div id="boxPlayAI" class="menu-box">
         <div class="icon">🤖</div>
         <h2>AI와 플레이</h2>
-        <p>혼자 AI 3명과 무작위 맵에서 술래잡기!</p>
+        <p>혼자 AI 3명과 11개 맵 중 무작위 술래잡기!</p>
       </div>
     </div>
   </div>
@@ -479,17 +489,23 @@
     </div>
   </div>
 
-  <!-- 모달: 스토어 -->
+  <!-- 모달: 스토어 (공용 모양 10종 150코인 + 트레일 10종 60코인) -->
   <div id="storeModal" class="modal-overlay">
     <div class="modal-card wide">
-      <h3>캐릭터 모양 스토어</h3>
+      <h3>캐릭터 스토어</h3>
       <p style="font-size:13px; color:#64748b;">
-        술래·도망자 공용 모양 10종 (각 <strong>150 코인</strong>) · 술래는 빨강, 도망자는 파랑 색상이 유지됩니다.
+        술래는 빨강, 도망자는 파랑 색상이 유지되며 모양과 이동 트레일을 꾸밀 수 있습니다.
       </p>
       <div style="margin-top:8px; font-weight:800; color:#b45309;">
         보유 코인: <span id="storeCoinText">0</span> 코인
       </div>
-      <div id="storeGrid" class="store-grid"></div>
+
+      <div class="store-section-title">캐릭터 모양 10종 (각 150 코인)</div>
+      <div id="storeShapeGrid" class="store-grid"></div>
+
+      <div class="store-section-title">이동 트레일 10종 (각 60 코인)</div>
+      <div id="storeTrailGrid" class="store-grid"></div>
+
       <div id="storeMsg" class="auth-msg"></div>
       <button type="button" class="btn btn-guest close-modal-btn">닫기</button>
     </div>
@@ -543,6 +559,7 @@
       <div id="timerText">남은 시간: 00:00</div>
       <div id="aliveText">남은 도망자: 3명</div>
       <div id="hudCoinText" style="color:#b45309;">🪙 0</div>
+      <button type="button" id="btnToggleSoundGame" style="background:#f0f9ff; border:1px solid #7dd3fc; color:#0369a1; padding:4px 10px; border-radius:8px; cursor:pointer; font-weight:700;">🔊 소리 ON</button>
       <button type="button" id="btnLeaveGame" style="background:#f1f5f9; border:1px solid #cbd5e1; padding:4px 10px; border-radius:8px; cursor:pointer; font-weight:700;">나가기</button>
     </div>
     <canvas id="gameCanvas" width="800" height="520"></canvas>
@@ -577,8 +594,9 @@
   </div>
 
   <script>
-    const USERS_KEY = 'tag_game_users_v2';
+    const USERS_KEY = 'tag_game_users_v3';
     const SHAPE_PRICE = 150;
+    const TRAIL_PRICE = 60;
     const WIN_REWARD_COINS = 30;
     const PEER_PREFIX = 'tag2d_room_v1_';
 
@@ -595,6 +613,20 @@
       { id: 'clover', name: '네잎 클로버' }
     ];
 
+    const TRAILS = [
+      { id: 'none', name: '기본 트레일' },
+      { id: 'dots', name: '점선 트레일' },
+      { id: 'bubbles', name: '방울 트레일' },
+      { id: 'stars', name: '별가루 트레일' },
+      { id: 'hearts', name: '하트 잔상' },
+      { id: 'diamonds', name: '다이아 잔상' },
+      { id: 'rings', name: '네온 링' },
+      { id: 'sparks', name: '스파크 선' },
+      { id: 'waves', name: '물결 잔상' },
+      { id: 'clovers', name: '클로버 잔상' }
+    ];
+
+    /* 맵 11개 (기존 6개 + 신규 5개) */
     const MAPS = [
       {
         name: '1. 교실 맵',
@@ -640,8 +672,135 @@
           { x: 80, y: 240, w: 80, h: 40 },
           { x: 640, y: 240, w: 80, h: 40 }
         ]
+      },
+      {
+        name: '7. 체육관 트랙 맵',
+        walls: [
+          { x: 200, y: 130, w: 400, h: 32 },
+          { x: 200, y: 358, w: 400, h: 32 },
+          { x: 200, y: 195, w: 32, h: 130 },
+          { x: 568, y: 195, w: 32, h: 130 }
+        ]
+      },
+      {
+        name: '8. 도서관 서가 맵',
+        walls: [
+          { x: 150, y: 90, w: 36, h: 150 },
+          { x: 310, y: 90, w: 36, h: 150 },
+          { x: 470, y: 90, w: 36, h: 150 },
+          { x: 150, y: 280, w: 36, h: 150 },
+          { x: 310, y: 280, w: 36, h: 150 },
+          { x: 470, y: 280, w: 36, h: 150 }
+        ]
+      },
+      {
+        name: '9. 원형 경기장 맵',
+        walls: [
+          { x: 350, y: 210, w: 100, h: 100 },
+          { x: 210, y: 110, w: 50, h: 50 },
+          { x: 540, y: 110, w: 50, h: 50 },
+          { x: 210, y: 360, w: 50, h: 50 },
+          { x: 540, y: 360, w: 50, h: 50 }
+        ]
+      },
+      {
+        name: '10. 지그재그 골목 맵',
+        walls: [
+          { x: 120, y: 120, w: 220, h: 32 },
+          { x: 460, y: 120, w: 220, h: 32 },
+          { x: 220, y: 244, w: 360, h: 32 },
+          { x: 120, y: 368, w: 220, h: 32 },
+          { x: 460, y: 368, w: 220, h: 32 }
+        ]
+      },
+      {
+        name: '11. 쌍둥이 기지 맵',
+        walls: [
+          { x: 110, y: 110, w: 150, h: 36 },
+          { x: 110, y: 146, w: 36, h: 90 },
+          { x: 110, y: 374, w: 150, h: 36 },
+          { x: 110, y: 284, w: 36, h: 90 },
+          { x: 540, y: 110, w: 150, h: 36 },
+          { x: 654, y: 146, w: 36, h: 90 },
+          { x: 540, y: 374, w: 150, h: 36 },
+          { x: 654, y: 284, w: 36, h: 90 }
+        ]
       }
     ];
+
+    /* ===========================
+       Web Audio 효과음 엔진
+       =========================== */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', delay = 0, gainPeak = 0.08) {
+      const ctxAudio = getAudioCtx();
+      if (!ctxAudio) return;
+      const now = ctxAudio.currentTime + delay;
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function sfxClick() { playTone(520, 0.08, 'triangle', 0, 0.07); }
+    function sfxBuy() {
+      playTone(587.33, 0.09, 'sine', 0, 0.09);
+      playTone(880, 0.14, 'sine', 0.08, 0.09);
+    }
+    function sfxStart() {
+      playTone(392, 0.11, 'triangle', 0, 0.09);
+      playTone(523.25, 0.11, 'triangle', 0.1, 0.09);
+      playTone(659.25, 0.18, 'triangle', 0.2, 0.1);
+    }
+    function sfxCaught() {
+      playTone(260, 0.14, 'sawtooth', 0, 0.08);
+      playTone(170, 0.22, 'sawtooth', 0.11, 0.08);
+    }
+    function sfxWin() {
+      playTone(523.25, 0.12, 'triangle', 0, 0.09);
+      playTone(659.25, 0.12, 'triangle', 0.11, 0.09);
+      playTone(783.99, 0.12, 'triangle', 0.22, 0.09);
+      playTone(1046.5, 0.25, 'triangle', 0.33, 0.11);
+    }
+    function sfxLose() {
+      playTone(349.23, 0.16, 'sine', 0, 0.08);
+      playTone(293.66, 0.16, 'sine', 0.15, 0.08);
+      playTone(220, 0.28, 'sine', 0.3, 0.08);
+    }
+
+    function updateSoundButtons() {
+      const label = soundEnabled ? '🔊 소리 ON' : '🔇 소리 OFF';
+      const b1 = document.getElementById('btnToggleSoundLobby');
+      const b2 = document.getElementById('btnToggleSoundGame');
+      if (b1) b1.textContent = label;
+      if (b2) b2.textContent = label;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      updateSoundButtons();
+      if (soundEnabled) sfxClick();
+    }
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -656,6 +815,7 @@
     let currentUser = null;
     let currentMap = null;
     let entities = [];
+    let trailParticles = [];
     let keys = {};
     let joystickVector = { x: 0, y: 0 };
     let activeJoystickPointerId = null;
@@ -665,14 +825,11 @@
     let gameRunning = false;
     let isSpectating = false;
 
-    /* 멀티플레이 상태 */
-    let netRole = 'solo'; // 'solo' | 'host' | 'guest'
+    let netRole = 'solo';
     let peer = null;
     let hostConn = null;
     let guestConns = [];
-    let connectedFriends = {}; // peerId -> { name, shape, dx, dy }
-    let myInputVec = { x: 0, y: 0 };
-    let syncedState = null;
+    let connectedFriends = {};
 
     function safeStorageGet() {
       try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch (e) { return {}; }
@@ -691,6 +848,8 @@
         coins: currentUser.coins,
         ownedShapes: currentUser.ownedShapes,
         equippedShape: currentUser.equippedShape,
+        ownedTrails: currentUser.ownedTrails,
+        equippedTrail: currentUser.equippedTrail,
         controlMode: currentUser.controlMode
       };
       safeStorageSet(users);
@@ -743,20 +902,33 @@
       document.getElementById('authMsg').textContent = '';
       refreshLobbyHUD();
       updateGuideText();
+      updateSoundButtons();
       showScreen('lobbyScreen');
     }
 
+    function createDefaultUserFields(id, pw) {
+      return {
+        pw,
+        nickname: id,
+        wins: 0,
+        coins: 0,
+        ownedShapes: ['circle'],
+        equippedShape: 'circle',
+        ownedTrails: ['none'],
+        equippedTrail: 'none',
+        controlMode: 'pc'
+      };
+    }
+
     function handleSignup() {
+      sfxClick();
       const id = document.getElementById('authId').value.trim();
       const pw = document.getElementById('authPw').value.trim();
       const msg = document.getElementById('authMsg');
       if (!id || !pw) { msg.textContent = '아이디와 비밀번호를 입력하세요.'; return; }
       const users = safeStorageGet();
       if (users[id]) { msg.textContent = '이미 존재하는 아이디입니다.'; return; }
-      const newUser = {
-        pw, nickname: id, wins: 0, coins: 0,
-        ownedShapes: ['circle'], equippedShape: 'circle', controlMode: 'pc'
-      };
+      const newUser = createDefaultUserFields(id, pw);
       users[id] = newUser;
       safeStorageSet(users);
       currentUser = { id, isGuest: false, ...newUser };
@@ -764,6 +936,7 @@
     }
 
     function handleLogin() {
+      sfxClick();
       const id = document.getElementById('authId').value.trim();
       const pw = document.getElementById('authPw').value.trim();
       const msg = document.getElementById('authMsg');
@@ -774,26 +947,33 @@
       }
       const u = users[id];
       currentUser = {
-        id, isGuest: false, pw: u.pw,
+        id,
+        isGuest: false,
+        pw: u.pw,
         nickname: u.nickname || id,
         wins: u.wins || 0,
         coins: typeof u.coins === 'number' ? u.coins : 0,
         ownedShapes: Array.isArray(u.ownedShapes) && u.ownedShapes.length ? u.ownedShapes : ['circle'],
         equippedShape: u.equippedShape || 'circle',
+        ownedTrails: Array.isArray(u.ownedTrails) && u.ownedTrails.length ? u.ownedTrails : ['none'],
+        equippedTrail: u.equippedTrail || 'none',
         controlMode: u.controlMode === 'mobile' ? 'mobile' : 'pc'
       };
       enterLobby();
     }
 
     function handleGuest() {
+      sfxClick();
       currentUser = {
-        id: 'guest', isGuest: true, pw: '', nickname: '게스트',
-        wins: 0, coins: 0, ownedShapes: ['circle'], equippedShape: 'circle', controlMode: 'pc'
+        id: 'guest',
+        isGuest: true,
+        ...createDefaultUserFields('게스트', '')
       };
       enterLobby();
     }
 
     function logout() {
+      sfxClick();
       cleanupNetwork();
       currentUser = null;
       document.getElementById('authId').value = '';
@@ -911,11 +1091,61 @@
       targetCtx.stroke();
     }
 
+    function drawTrailPreview(targetCtx, trailId) {
+      const pts = [
+        { x: 14, y: 36, a: 0.35 },
+        { x: 28, y: 26, a: 0.6 },
+        { x: 42, y: 18, a: 0.9 }
+      ];
+      pts.forEach(p => {
+        targetCtx.save();
+        targetCtx.globalAlpha = p.a;
+        if (trailId === 'none' || trailId === 'dots') {
+          targetCtx.beginPath();
+          targetCtx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          targetCtx.fillStyle = '#0284c7';
+          targetCtx.fill();
+        } else if (trailId === 'bubbles') {
+          targetCtx.beginPath();
+          targetCtx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+          targetCtx.strokeStyle = '#0284c7';
+          targetCtx.lineWidth = 2;
+          targetCtx.stroke();
+        } else if (trailId === 'rings') {
+          targetCtx.beginPath();
+          targetCtx.arc(p.x, p.y, 6.5, 0, Math.PI * 2);
+          targetCtx.strokeStyle = '#0ea5e9';
+          targetCtx.lineWidth = 2.2;
+          targetCtx.stroke();
+        } else if (trailId === 'sparks') {
+          targetCtx.beginPath();
+          targetCtx.moveTo(p.x - 5, p.y - 5);
+          targetCtx.lineTo(p.x + 5, p.y + 5);
+          targetCtx.moveTo(p.x + 5, p.y - 5);
+          targetCtx.lineTo(p.x - 5, p.y + 5);
+          targetCtx.strokeStyle = '#0284c7';
+          targetCtx.lineWidth = 2;
+          targetCtx.stroke();
+        } else if (trailId === 'waves') {
+          targetCtx.beginPath();
+          targetCtx.arc(p.x, p.y, 5.5, 0, Math.PI);
+          targetCtx.strokeStyle = '#0284c7';
+          targetCtx.lineWidth = 2.2;
+          targetCtx.stroke();
+        } else {
+          drawShapePath(targetCtx, trailId.replace(/s$/, ''), p.x, p.y, 5.5);
+          targetCtx.fillStyle = '#0284c7';
+          targetCtx.fill();
+        }
+        targetCtx.restore();
+      });
+    }
+
     function renderStore() {
       document.getElementById('storeCoinText').textContent = currentUser.coins;
-      const grid = document.getElementById('storeGrid');
-      grid.innerHTML = '';
 
+      const shapeGrid = document.getElementById('storeShapeGrid');
+      shapeGrid.innerHTML = '';
       SHAPES.forEach(shape => {
         const owned = currentUser.ownedShapes.includes(shape.id);
         const equipped = currentUser.equippedShape === shape.id;
@@ -924,10 +1154,10 @@
         card.className = 'shape-item' + (equipped ? ' equipped' : '');
 
         const miniCanvas = document.createElement('canvas');
-        miniCanvas.width = 56;
-        miniCanvas.height = 56;
+        miniCanvas.width = 52;
+        miniCanvas.height = 52;
         const mctx = miniCanvas.getContext('2d');
-        drawCharacterShape(mctx, shape.id, 28, 28, 18, '#64748b', '#1e293b', 2);
+        drawCharacterShape(mctx, shape.id, 26, 26, 16, '#64748b', '#1e293b', 2);
 
         const nameEl = document.createElement('div');
         nameEl.className = 'shape-name';
@@ -946,6 +1176,7 @@
           btn.className = 'shape-btn equip';
           btn.textContent = '장착하기';
           btn.addEventListener('click', () => {
+            sfxClick();
             currentUser.equippedShape = shape.id;
             persistCurrentUser();
             document.getElementById('storeMsg').textContent = '';
@@ -953,13 +1184,15 @@
           });
         } else {
           btn.className = 'shape-btn buy';
-          btn.textContent = '구매 (150)';
+          btn.textContent = `구매 (${SHAPE_PRICE})`;
           btn.addEventListener('click', () => {
             const msg = document.getElementById('storeMsg');
             if (currentUser.coins < SHAPE_PRICE) {
+              sfxClick();
               msg.textContent = `코인이 부족합니다! (필요: ${SHAPE_PRICE} 코인, 보유: ${currentUser.coins} 코인)`;
               return;
             }
+            sfxBuy();
             currentUser.coins -= SHAPE_PRICE;
             currentUser.ownedShapes.push(shape.id);
             currentUser.equippedShape = shape.id;
@@ -974,12 +1207,79 @@
         card.appendChild(nameEl);
         card.appendChild(priceEl);
         card.appendChild(btn);
-        grid.appendChild(card);
+        shapeGrid.appendChild(card);
+      });
+
+      const trailGrid = document.getElementById('storeTrailGrid');
+      trailGrid.innerHTML = '';
+      TRAILS.forEach(trail => {
+        const owned = currentUser.ownedTrails.includes(trail.id);
+        const equipped = currentUser.equippedTrail === trail.id;
+
+        const card = document.createElement('div');
+        card.className = 'shape-item' + (equipped ? ' equipped' : '');
+
+        const miniCanvas = document.createElement('canvas');
+        miniCanvas.width = 56;
+        miniCanvas.height = 52;
+        const tctx = miniCanvas.getContext('2d');
+        drawTrailPreview(tctx, trail.id);
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'shape-name';
+        nameEl.textContent = trail.name;
+
+        const priceEl = document.createElement('div');
+        priceEl.className = 'shape-price';
+        priceEl.textContent = owned ? '보유 중' : `🪙 ${TRAIL_PRICE} 코인`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (equipped) {
+          btn.className = 'shape-btn active-btn';
+          btn.textContent = '장착 중';
+        } else if (owned) {
+          btn.className = 'shape-btn equip';
+          btn.textContent = '장착하기';
+          btn.addEventListener('click', () => {
+            sfxClick();
+            currentUser.equippedTrail = trail.id;
+            persistCurrentUser();
+            document.getElementById('storeMsg').textContent = '';
+            renderStore();
+          });
+        } else {
+          btn.className = 'shape-btn buy';
+          btn.textContent = `구매 (${TRAIL_PRICE})`;
+          btn.addEventListener('click', () => {
+            const msg = document.getElementById('storeMsg');
+            if (currentUser.coins < TRAIL_PRICE) {
+              sfxClick();
+              msg.textContent = `코인이 부족합니다! (필요: ${TRAIL_PRICE} 코인, 보유: ${currentUser.coins} 코인)`;
+              return;
+            }
+            sfxBuy();
+            currentUser.coins -= TRAIL_PRICE;
+            currentUser.ownedTrails.push(trail.id);
+            currentUser.equippedTrail = trail.id;
+            persistCurrentUser();
+            refreshLobbyHUD();
+            msg.textContent = '';
+            renderStore();
+          });
+        }
+
+        card.appendChild(miniCanvas);
+        card.appendChild(nameEl);
+        card.appendChild(priceEl);
+        card.appendChild(btn);
+        trailGrid.appendChild(card);
       });
     }
 
     function openStoreModal() {
       if (!currentUser) return;
+      sfxClick();
       document.getElementById('storeMsg').textContent = '';
       renderStore();
       document.getElementById('storeModal').classList.add('active');
@@ -997,6 +1297,7 @@
 
     function openProfileModal() {
       if (!currentUser) return;
+      sfxClick();
       document.getElementById('profileMsg').textContent = '';
       document.getElementById('profileIdFixed').value =
         currentUser.isGuest ? '게스트 (아이디 변경 불가)' : `${currentUser.id} (아이디 변경 불가)`;
@@ -1007,6 +1308,7 @@
     }
 
     function saveNickname() {
+      sfxClick();
       const nextNick = document.getElementById('profileNicknameInput').value.trim();
       const msg = document.getElementById('profileMsg');
       if (!nextNick) { msg.style.color = '#ef4444'; msg.textContent = '닉네임을 입력해 주세요.'; return; }
@@ -1018,6 +1320,7 @@
     }
 
     function savePassword() {
+      sfxClick();
       const nextPw = document.getElementById('profileNewPwInput').value.trim();
       const msg = document.getElementById('profileMsg');
       if (currentUser.isGuest) { msg.style.color = '#ef4444'; msg.textContent = '게스트 계정은 비밀번호를 변경할 수 없습니다.'; return; }
@@ -1030,6 +1333,7 @@
     }
 
     function setControlMode(mode) {
+      sfxClick();
       if (!currentUser) return;
       currentUser.controlMode = mode === 'mobile' ? 'mobile' : 'pc';
       persistCurrentUser();
@@ -1057,10 +1361,10 @@
       connectedFriends = {};
       if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
       netRole = 'solo';
-      syncedState = null;
     }
 
     function closeModals() {
+      sfxClick();
       document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
       if (!gameRunning) cleanupNetwork();
     }
@@ -1080,6 +1384,7 @@
     }
 
     function openHostRoomFlow() {
+      sfxClick();
       cleanupNetwork();
       netRole = 'host';
       const code = generateRoomCode();
@@ -1088,9 +1393,7 @@
       document.getElementById('createRoomModal').classList.add('active');
 
       peer = new Peer(PEER_PREFIX + code);
-      peer.on('open', () => {
-        updateHostRoomStatus();
-      });
+      peer.on('open', () => updateHostRoomStatus());
       peer.on('connection', conn => {
         guestConns.push(conn);
         conn.on('data', data => {
@@ -1099,6 +1402,7 @@
             connectedFriends[conn.peer] = {
               name: data.name || '친구',
               shape: data.shape || 'circle',
+              trail: data.trail || 'none',
               dx: 0, dy: 0
             };
             updateHostRoomStatus();
@@ -1124,6 +1428,7 @@
     }
 
     function openGuestRoomFlow() {
+      sfxClick();
       cleanupNetwork();
       netRole = 'guest';
       document.getElementById('joinCodeInput').value = '';
@@ -1135,6 +1440,7 @@
     }
 
     function connectGuestToRoom() {
+      sfxClick();
       const code = document.getElementById('joinCodeInput').value.trim();
       const msg = document.getElementById('joinMsg');
       const statusEl = document.getElementById('guestRoomStatus');
@@ -1155,7 +1461,8 @@
           hostConn.send({
             type: 'hello',
             name: currentUser ? currentUser.nickname : '친구',
-            shape: currentUser ? currentUser.equippedShape : 'circle'
+            shape: currentUser ? currentUser.equippedShape : 'circle',
+            trail: currentUser ? currentUser.equippedTrail : 'none'
           });
         });
         hostConn.on('data', data => {
@@ -1164,9 +1471,9 @@
             document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
             startClientSyncedGame(data);
           } else if (data.type === 'state') {
-            syncedState = data;
             entities = data.entities;
             remainingSeconds = data.remainingSeconds;
+            recordTrailsFromEntities();
             updateHUD();
             const me = entities.find(e => e.peerId === peer.id);
             if (me) {
@@ -1175,6 +1482,7 @@
                 ? '내 역할: <span class="hud-tag">술래(빨강)</span>'
                 : '내 역할: <span class="hud-runner">도망자(파랑)</span>';
               if (me.caught && !isSpectating && !document.getElementById('caughtBanner').classList.contains('active')) {
+                sfxCaught();
                 document.getElementById('caughtBanner').classList.add('active');
                 updateJoystickVisibility();
               }
@@ -1194,11 +1502,7 @@
 
     function broadcastStateToGuests() {
       if (netRole !== 'host' || guestConns.length === 0) return;
-      const payload = {
-        type: 'state',
-        entities,
-        remainingSeconds
-      };
+      const payload = { type: 'state', entities, remainingSeconds };
       guestConns.forEach(c => {
         if (c.open) {
           try { c.send(payload); } catch (e) {}
@@ -1207,6 +1511,8 @@
     }
 
     function startClientSyncedGame(data) {
+      sfxStart();
+      trailParticles = [];
       currentMap = MAPS[data.mapIndex] || MAPS[0];
       entities = data.entities || [];
       remainingSeconds = data.remainingSeconds || 180;
@@ -1217,6 +1523,7 @@
       isSpectating = false;
       refreshLobbyHUD();
       updateGuideText();
+      updateSoundButtons();
       updateHUD();
       gameRunning = true;
       showScreen('gameScreen');
@@ -1225,8 +1532,84 @@
     }
 
     /* ===========================
-       게임 로직
+       트레일 파티클 & 게임 로직
        =========================== */
+    function recordTrailsFromEntities() {
+      for (const ent of entities) {
+        if (ent.caught) continue;
+        const trailType = ent.trail || 'none';
+        if (trailType === 'none') continue;
+        const moved = Math.hypot(ent.x - (ent.lastTrailX ?? ent.x), ent.y - (ent.lastTrailY ?? ent.y));
+        if (moved >= 7 || ent.lastTrailX === undefined) {
+          ent.lastTrailX = ent.x;
+          ent.lastTrailY = ent.y;
+          trailParticles.push({
+            x: ent.x,
+            y: ent.y,
+            trail: trailType,
+            isTagger: ent.isTagger,
+            alpha: 0.75,
+            size: 8
+          });
+        }
+      }
+      if (trailParticles.length > 260) {
+        trailParticles.splice(0, trailParticles.length - 260);
+      }
+    }
+
+    function updateAndDrawTrails() {
+      for (let i = trailParticles.length - 1; i >= 0; i--) {
+        const p = trailParticles[i];
+        p.alpha -= 0.025;
+        if (p.alpha <= 0) {
+          trailParticles.splice(i, 1);
+          continue;
+        }
+        const color = p.isTagger ? '#ef4444' : '#3b82f6';
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        if (p.trail === 'dots') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        } else if (p.trail === 'bubbles') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 6.5, 0, Math.PI * 2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (p.trail === 'rings') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        } else if (p.trail === 'sparks') {
+          ctx.beginPath();
+          ctx.moveTo(p.x - 6, p.y - 6);
+          ctx.lineTo(p.x + 6, p.y + 6);
+          ctx.moveTo(p.x + 6, p.y - 6);
+          ctx.lineTo(p.x - 6, p.y + 6);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        } else if (p.trail === 'waves') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 7, 0, Math.PI);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        } else {
+          drawShapePath(ctx, p.trail.replace(/s$/, ''), p.x, p.y, 6.5);
+          ctx.fillStyle = color;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     function updateHUD() {
       const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
       const s = String(remainingSeconds % 60).padStart(2, '0');
@@ -1299,7 +1682,12 @@
       const descEl = document.getElementById('resultDesc');
       const userWon = Boolean(me && ((winner === 'tagger' && me.isTagger) || (winner === 'runner' && !me.isTagger)));
 
-      if (userWon) rewardWin();
+      if (userWon) {
+        rewardWin();
+        sfxWin();
+      } else {
+        sfxLose();
+      }
 
       if (winner === 'tagger') {
         titleEl.style.color = '#ef4444';
@@ -1322,8 +1710,7 @@
         guestConns.forEach(c => {
           if (c.open) { try { c.send({ type: 'end', winner }); } catch (e) {} }
         });
-      }
-      handleSyncedEnd(winner);
+      }handleSyncedEnd(winner);
     }
 
     function updateEntities() {
@@ -1388,6 +1775,7 @@
           if (dist < RADIUS * 1.9) {
             ent.caught = true;
             updateHUD();
+            sfxCaught();
 
             if (ent.isLocalHost) {
               document.getElementById('caughtBanner').classList.add('active');
@@ -1402,6 +1790,8 @@
           }
         }
       }
+
+      recordTrailsFromEntities();
 
       if (netRole === 'host') {
         broadcastStateToGuests();
@@ -1429,6 +1819,8 @@
           ctx.strokeRect(w.x, w.y, w.w, w.h);
         }
       }
+
+      updateAndDrawTrails();
 
       const myPeerId = peer ? peer.id : null;
       for (const ent of entities) {
@@ -1459,6 +1851,8 @@
         cleanupNetwork();
         netRole = 'solo';
       }
+      sfxStart();
+      trailParticles = [];
       document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
       document.getElementById('caughtBanner').classList.remove('active');
       document.getElementById('resultBanner').classList.remove('active');
@@ -1466,6 +1860,7 @@
       isSpectating = false;
       refreshLobbyHUD();
       updateGuideText();
+      updateSoundButtons();
 
       const mapIndex = Math.floor(Math.random() * MAPS.length);
       currentMap = MAPS[mapIndex];
@@ -1480,19 +1875,27 @@
 
       const myName = currentUser ? currentUser.nickname : '나';
       const myShape = currentUser ? currentUser.equippedShape : 'circle';
+      const myTrail = currentUser ? currentUser.equippedTrail : 'none';
       const friendEntries = Object.entries(connectedFriends);
 
       const slots = [
-        { name: myName, isAI: false, isLocalHost: true, peerId: null, shape: myShape }
+        { name: myName, isAI: false, isLocalHost: true, peerId: null, shape: myShape, trail: myTrail }
       ];
 
       friendEntries.slice(0, 3).forEach(([pId, info]) => {
-        slots.push({ name: info.name, isAI: false, isLocalHost: false, peerId: pId, shape: info.shape || 'circle' });
+        slots.push({
+          name: info.name,
+          isAI: false,
+          isLocalHost: false,
+          peerId: pId,
+          shape: info.shape || 'circle',
+          trail: info.trail || 'none'
+        });
       });
 
       let aiNum = 1;
       while (slots.length < 4) {
-        slots.push({ name: `AI ${aiNum++}`, isAI: true, isLocalHost: false, peerId: null, shape: 'circle' });
+        slots.push({ name: `AI ${aiNum++}`, isAI: true, isLocalHost: false, peerId: null, shape: 'circle', trail: 'none' });
       }
 
       const taggerIdx = Math.floor(Math.random() * 4);
@@ -1544,7 +1947,9 @@
     }
 
     function leaveGame() {
+      sfxClick();
       gameRunning = false;
+      trailParticles = [];
       if (timerInterval) clearInterval(timerInterval);
       if (animId) cancelAnimationFrame(animId);
       cleanupNetwork();
@@ -1558,6 +1963,9 @@
     document.getElementById('btnLogin').addEventListener('click', handleLogin);
     document.getElementById('btnSignup').addEventListener('click', handleSignup);
     document.getElementById('btnGuest').addEventListener('click', handleGuest);
+
+    document.getElementById('btnToggleSoundLobby').addEventListener('click', toggleSound);
+    document.getElementById('btnToggleSoundGame').addEventListener('click', toggleSound);
 
     document.getElementById('btnOpenStore').addEventListener('click', openStoreModal);
     document.getElementById('btnOpenProfile').addEventListener('click', openProfileModal);
@@ -1585,11 +1993,13 @@
     document.getElementById('btnCaughtLeave').addEventListener('click', leaveGame);
     document.getElementById('btnResultLeave').addEventListener('click', leaveGame);
     document.getElementById('btnPlayAgain').addEventListener('click', () => {
+      sfxClick();
       if (netRole === 'host') startHostOrSoloGame(true);
       else if (netRole === 'solo') startHostOrSoloGame(false);
       else leaveGame();
     });
     document.getElementById('btnChooseSpectate').addEventListener('click', () => {
+      sfxClick();
       isSpectating = true;
       document.getElementById('caughtBanner').classList.remove('active');
       document.getElementById('spectateBadge').classList.add('active');
