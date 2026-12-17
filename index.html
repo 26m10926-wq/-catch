@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>2D 술래잡기 온라인</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', 'Malgun Gothic', sans-serif; }
@@ -15,6 +15,7 @@
       justify-content: center;
       align-items: center;
       color: #1e293b;
+      touch-action: manipulation;
     }
 
     .screen {
@@ -25,6 +26,7 @@
       align-items: center;
       flex-direction: column;
       padding: 20px;
+      position: relative;
     }
     .screen.active { display: flex; }
 
@@ -62,44 +64,81 @@
       transition: 0.2s;
       margin-bottom: 8px;
     }
+    .btn-sm {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
     .btn-primary { background: #0284c7; color: #fff; }
     .btn-primary:hover { background: #0369a1; }
     .btn-secondary { background: #e0f2fe; color: #0369a1; }
     .btn-secondary:hover { background: #bae6fd; }
     .btn-guest { background: #f1f5f9; color: #475569; }
     .btn-guest:hover { background: #e2e8f0; }
+    .btn-success { background: #10b981; color: #fff; }
+    .btn-success:hover { background: #059669; }
     .auth-msg { font-size: 13px; color: #ef4444; min-height: 18px; margin-bottom: 8px; }
+    .ok-msg { font-size: 13px; color: #059669; min-height: 18px; margin-bottom: 8px; font-weight: 700; }
 
-    /* 로비 화면 */
+    /* 로비 상단 바 */
     .top-bar {
       position: absolute;
-      top: 20px;
-      right: 24px;
+      top: 18px;
+      right: 22px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: rgba(255,255,255,0.85);
-      padding: 8px 16px;
-      border-radius: 30px;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      background: rgba(255,255,255,0.88);
+      padding: 8px 14px;
+      border-radius: 24px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 20;
     }
-    .top-bar button {
+    .coin-pill {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      padding: 4px 10px;
+      border-radius: 16px;
+    }
+    .mini-box-btn {
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1.5px solid #7dd3fc;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: 0.15s;
+    }
+    .mini-box-btn:hover {
+      background: #e0f2fe;
+      transform: translateY(-1px);
+    }
+    .top-bar .logout-btn {
       background: #fee2e2;
       color: #dc2626;
       border: none;
-      padding: 5px 12px;
-      border-radius: 20px;
+      padding: 5px 11px;
+      border-radius: 16px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 12px;
     }
+
     .lobby-title {
       font-size: 32px;
       font-weight: 800;
       color: #0369a1;
-      margin-bottom: 36px;
+      margin-bottom: 34px;
       text-shadow: 0 2px 10px rgba(255,255,255,0.8);
+      margin-top: 24px;
     }
     .box-container {
       display: flex;
@@ -139,22 +178,26 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
       justify-content: center;
       align-items: center;
       z-index: 100;
+      padding: 16px;
     }
     .modal-overlay.active { display: flex; }
     .modal-card {
       background: #fff;
-      padding: 28px;
+      padding: 26px;
       border-radius: 20px;
-      width: 90%;
-      max-width: 380px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 88vh;
+      overflow-y: auto;
       text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.22);
     }
-    .modal-card h3 { font-size: 22px; color: #0284c7; margin-bottom: 12px; }
+    .modal-card.wide { max-width: 660px; }
+    .modal-card h3 { font-size: 22px; color: #0284c7; margin-bottom: 10px; }
     .room-code-display {
       font-size: 32px;
       font-weight: 800;
@@ -166,18 +209,104 @@
       border-radius: 12px;
       margin: 16px 0;
     }
-    .modal-card input {
+    .modal-card input[type="text"],
+    .modal-card input[type="password"] {
       width: 100%;
-      padding: 12px;
-      border: 2px solid #cbd5e1;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
       border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    .modal-card input:focus { border-color: #0284c7; }
+    .modal-card input.code-input {
       font-size: 18px;
       text-align: center;
       letter-spacing: 3px;
       margin: 12px 0;
-      outline: none;
     }
-    .modal-card input:focus { border-color: #0284c7; }
+
+    /* 스토어 그리드 */
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 12px;
+      margin: 16px 0 18px;
+    }
+    .shape-item {
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 8px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .shape-item.equipped {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .shape-name { font-size: 13px; font-weight: 700; color: #1e293b; }
+    .shape-price { font-size: 12px; font-weight: 700; color: #b45309; }
+    .shape-btn {
+      width: 100%;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .shape-btn.buy { background: #0284c7; color: #fff; }
+    .shape-btn.buy:hover { background: #0369a1; }
+    .shape-btn.equip { background: #e0f2fe; color: #0369a1; }
+    .shape-btn.equip:hover { background: #bae6fd; }
+    .shape-btn.active-btn { background: #10b981; color: #fff; cursor: default; }
+
+    /* 프로필 꾸미기 섹션 */
+    .profile-box {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .profile-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .field-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .device-toggle-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .mode-toggle-btn {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .mode-toggle-btn.on {
+      border-color: #0284c7;
+      background: #0284c7;
+      color: #fff;
+    }
 
     /* 게임 화면 */
     .game-hud {
@@ -186,13 +315,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       background: rgba(255,255,255,0.92);
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: 14px;
       margin-bottom: 10px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
     }
     .hud-tag { color: #ef4444; }
     .hud-runner { color: #2563eb; }
@@ -202,28 +333,57 @@
       border-radius: 12px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.18);
       max-width: 95vw;
-      max-height: 75vh;
+      max-height: 70vh;
     }
     .game-guide {
       margin-top: 8px;
       font-size: 13px;
       color: #475569;
-      background: rgba(255,255,255,0.75);
+      background: rgba(255,255,255,0.78);
       padding: 5px 14px;
       border-radius: 20px;
     }
+
+    /* 모바일 조이스틱 */
+    #mobileJoystickZone {
+      display: none;
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.18);
+      border: 2px solid rgba(2, 132, 199, 0.55);
+      z-index: 45;
+      touch-action: none;
+      justify-content: center;
+      align-items: center;
+    }
+    #mobileJoystickZone.active { display: flex; }
+    #mobileJoystickKnob {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(2, 132, 199, 0.85);
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+    }
+
     .overlay-banner {
       display: none;
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background: rgba(255,255,255,0.96);
+      background: rgba(255,255,255,0.97);
       padding: 28px 36px;
       border-radius: 20px;
       text-align: center;
       box-shadow: 0 16px 40px rgba(0,0,0,0.25);
-      z-index: 50;
+      z-index: 60;
       min-width: 300px;
     }
     .overlay-banner.active { display: block; }
@@ -263,7 +423,7 @@
   <div id="authScreen" class="screen active">
     <div class="auth-card">
       <h1>2D 술래잡기</h1>
-      <p>로그인해서 기록을 이어가거나 게스트로 바로 즐겨보세요!</p>
+      <p>로그인해서 기록과 코인을 이어가거나 게스트로 플레이하세요!</p>
       <input type="text" id="authId" placeholder="아이디 입력" maxlength="16" />
       <input type="password" id="authPw" placeholder="비밀번호 입력" maxlength="20" />
       <div id="authMsg" class="auth-msg"></div>
@@ -278,8 +438,12 @@
     <div class="top-bar">
       <span id="userDisplay">플레이어</span>
       <span id="winDisplay" style="color:#0284c7;">승리 0회</span>
-      <button onclick="logout()">로그아웃</button>
+      <span id="coinDisplay" class="coin-pill">🪙 0 코인</span>
+      <button class="mini-box-btn" onclick="openStoreModal()">🛍️ 스토어</button>
+      <button class="mini-box-btn" onclick="openProfileModal()">⚙️ 프로필 꾸미기</button>
+      <button class="logout-btn" onclick="logout()">로그아웃</button>
     </div>
+
     <div class="lobby-title">게임 모드를 선택하세요</div>
     <div class="box-container">
       <div class="menu-box" onclick="openCreateRoom()">
@@ -304,7 +468,7 @@
   <div id="createRoomModal" class="modal-overlay">
     <div class="modal-card">
       <h3>방이 만들어졌습니다!</h3>
-      <p style="font-size:14px; color:#64748b;">아래 숫자를 친구에게 알려주세요.</p>
+      <p style="font-size:14px; color:#64748b;">아래 숫자를 친구에게 알려주세요. (승리 시 +30 코인)</p>
       <div id="createdCode" class="room-code-display">000000</div>
       <button class="btn btn-primary" onclick="startCreatedRoom()">AI 3명과 바로 시작하기</button>
       <button class="btn btn-guest" onclick="closeModals()">닫기</button>
@@ -316,9 +480,69 @@
     <div class="modal-card">
       <h3>방 들어가기</h3>
       <p style="font-size:14px; color:#64748b;">방 만든 사람의 6~8자리 숫자를 입력하세요.</p>
-      <input type="text" id="joinCodeInput" placeholder="예: 123456" maxlength="8" />
+      <input type="text" id="joinCodeInput" class="code-input" placeholder="예: 123456" maxlength="8" />
       <div id="joinMsg" class="auth-msg"></div>
       <button class="btn btn-primary" onclick="joinRoom()">입장하기</button>
+      <button class="btn btn-guest" onclick="closeModals()">닫기</button>
+    </div>
+  </div>
+
+  <!-- 모달: 스토어 (공용 모양 10종, 각 150 코인, 역할 색상 유지) -->
+  <div id="storeModal" class="modal-overlay">
+    <div class="modal-card wide">
+      <h3>캐릭터 모양 스토어</h3>
+      <p style="font-size:13px; color:#64748b;">
+        술래·도망자 공용 모양 10종 (각 <strong>150 코인</strong>) · 술래는 빨강, 도망자는 파랑 색상이 유지됩니다.
+      </p>
+      <div style="margin-top:8px; font-weight:800; color:#b45309;">
+        보유 코인: <span id="storeCoinText">0</span> 코인
+      </div>
+      <div id="storeGrid" class="store-grid"></div>
+      <div id="storeMsg" class="auth-msg"></div>
+      <button class="btn btn-guest" onclick="closeModals()">닫기</button>
+    </div>
+  </div>
+
+  <!-- 모달: 프로필 꾸미기 -->
+  <div id="profileModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3>프로필 꾸미기</h3>
+      <p style="font-size:13px; color:#64748b; margin-bottom:14px;">닉네임·비밀번호 변경 및 조작 기기 모드를 설정하세요.</p>
+
+      <div class="profile-box">
+        <label>아이디 (변경 불가)</label>
+        <input type="text" id="profileIdFixed" disabled style="background:#e2e8f0; color:#475569; cursor:not-allowed;" />
+      </div>
+
+      <div class="profile-box">
+        <label for="profileNicknameInput">닉네임 변경</label>
+        <div class="field-row">
+          <input type="text" id="profileNicknameInput" placeholder="새 닉네임 입력" maxlength="14" />
+          <button class="btn btn-primary btn-sm" onclick="saveNickname()">변경</button>
+        </div>
+      </div>
+
+      <div class="profile-box">
+        <label for="profileNewPwInput">비밀번호 변경</label>
+        <div class="field-row">
+          <input type="password" id="profileNewPwInput" placeholder="새 비밀번호 입력" maxlength="20" />
+          <button class="btn btn-secondary btn-sm" onclick="savePassword()">변경</button>
+        </div>
+      </div>
+
+      <div class="profile-box">
+        <label>조작 모드 선택</label>
+        <div class="device-toggle-row">
+          <button id="btnMobileOn" type="button" class="mode-toggle-btn" onclick="setControlMode('mobile')">
+            모바일 전용: OFF
+          </button>
+          <button id="btnPcOn" type="button" class="mode-toggle-btn" onclick="setControlMode('pc')">
+            PC 전용: OFF
+          </button>
+        </div>
+      </div>
+
+      <div id="profileMsg" class="ok-msg"></div>
       <button class="btn btn-guest" onclick="closeModals()">닫기</button>
     </div>
   </div>
@@ -330,10 +554,16 @@
       <div id="roleText">역할: -</div>
       <div id="timerText">남은 시간: 00:00</div>
       <div id="aliveText">남은 도망자: 3명</div>
+      <div id="hudCoinText" style="color:#b45309;">🪙 0</div>
       <button style="background:#f1f5f9; border:1px solid #cbd5e1; padding:4px 10px; border-radius:8px; cursor:pointer; font-weight:700;" onclick="leaveGame()">나가기</button>
     </div>
     <canvas id="gameCanvas" width="800" height="520"></canvas>
-    <div class="game-guide">이동: 방향키(↑ ↓ ← →) 또는 WASD | 빨간색: 술래(속도 1.3배) | 파란색: 도망자</div>
+    <div id="gameGuideText" class="game-guide">이동: 방향키(↑ ↓ ← →) 또는 WASD | 빨간색: 술래(속도 1.15배) | 파란색: 도망자</div>
+  </div>
+
+  <!-- 모바일 조이스틱 -->
+  <div id="mobileJoystickZone">
+    <div id="mobileJoystickKnob"></div>
   </div>
 
   <!-- 관전 중 상단 배지 -->
@@ -360,10 +590,26 @@
 
   <script>
     /* ===========================
-       1. 로그인 / 회원가입 / 게스트
+       1. 계정 / 코인 / 프로필 상태
        =========================== */
+    const USERS_KEY = 'tag_game_users_v2';
+    const SHAPE_PRICE = 150;
+    const WIN_REWARD_COINS = 30;
+
+    const SHAPES = [
+      { id: 'circle', name: '기본 원형' },
+      { id: 'star', name: '별 모양' },
+      { id: 'heart', name: '하트 모양' },
+      { id: 'diamond', name: '다이아몬드' },
+      { id: 'hexagon', name: '육각형' },
+      { id: 'cross', name: '십자 모양' },
+      { id: 'ring', name: '도넛 링' },
+      { id: 'triangle', name: '삼각형' },
+      { id: 'octagon', name: '팔각형' },
+      { id: 'clover', name: '네잎 클로버' }
+    ];
+
     let currentUser = null;
-    const USERS_KEY = 'tag_game_users_v1';
 
     function getUsers() {
       return JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
@@ -371,10 +617,27 @@
     function saveUsers(users) {
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
+    function persistCurrentUser() {
+      if (!currentUser || currentUser.isGuest) return;
+      const users = getUsers();
+      if (users[currentUser.id]) {
+        users[currentUser.id] = {
+          pw: currentUser.pw,
+          nickname: currentUser.nickname,
+          wins: currentUser.wins,
+          coins: currentUser.coins,
+          ownedShapes: currentUser.ownedShapes,
+          equippedShape: currentUser.equippedShape,
+          controlMode: currentUser.controlMode
+        };
+        saveUsers(users);
+      }
+    }
 
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+      updateJoystickVisibility();
     }
 
     function handleSignup() {
@@ -384,450 +647,17 @@
       if (!id || !pw) { msg.textContent = '아이디와 비밀번호를 입력하세요.'; return; }
       const users = getUsers();
       if (users[id]) { msg.textContent = '이미 존재하는 아이디입니다.'; return; }
-      users[id] = { pw, wins: 0 };
+      const newUser = {
+        pw,
+        nickname: id,
+        wins: 0,
+        coins: 0,
+        ownedShapes: ['circle'],
+        equippedShape: 'circle',
+        controlMode: 'pc'
+      };
+      users[id] = newUser;
       saveUsers(users);
-      currentUser = { id, isGuest: false, wins: 0 };
+      currentUser = { id, isGuest: false, ...newUser };
       enterLobby();
     }
-
-    function handleLogin() {
-      const id = document.getElementById('authId').value.trim();
-      const pw = document.getElementById('authPw').value.trim();
-      const msg = document.getElementById('authMsg');
-      const users = getUsers();
-      if (!users[id] || users[id].pw !== pw) {
-        msg.textContent = '아이디 또는 비밀번호가 일치하지 않습니다.';
-        return;
-      }
-      currentUser = { id, isGuest: false, wins: users[id].wins || 0 };
-      enterLobby();
-    }
-
-    function handleGuest() {
-      currentUser = { id: '게스트', isGuest: true, wins: 0 };
-      enterLobby();
-    }
-
-    function enterLobby() {
-      document.getElementById('authMsg').textContent = '';
-      document.getElementById('userDisplay').textContent = currentUser.isGuest ? '게스트 플레이어' : `${currentUser.id}님`;
-      document.getElementById('winDisplay').textContent = `승리 ${currentUser.wins}회`;
-      showScreen('lobbyScreen');
-    }
-
-    function logout() {
-      currentUser = null;
-      document.getElementById('authId').value = '';
-      document.getElementById('authPw').value = '';
-      showScreen('authScreen');
-    }
-
-    function addWin() {
-      if (!currentUser || currentUser.isGuest) return;
-      currentUser.wins += 1;
-      const users = getUsers();
-      if (users[currentUser.id]) {
-        users[currentUser.id].wins = currentUser.wins;
-        saveUsers(users);
-      }
-      document.getElementById('winDisplay').textContent = `승리 ${currentUser.wins}회`;
-    }
-
-    /* ===========================
-       2. 로비 & 방 만들기/들어가기
-       =========================== */
-    function generateRoomCode() {
-      const length = Math.floor(Math.random() * 3) + 6; // 6, 7, 8자리
-      let code = '';
-      for (let i = 0; i < length; i++) {
-        code += Math.floor(Math.random() * 10);
-      }
-      return code;
-    }
-
-    function openCreateRoom() {
-      const code = generateRoomCode();
-      document.getElementById('createdCode').textContent = code;
-      localStorage.setItem('tag_last_room_code', code);
-      document.getElementById('createRoomModal').classList.add('active');
-    }
-
-    function startCreatedRoom() {
-      closeModals();
-      startGameWithAI();
-    }
-
-    function openJoinRoom() {
-      document.getElementById('joinCodeInput').value = '';
-      document.getElementById('joinMsg').textContent = '';
-      document.getElementById('joinRoomModal').classList.add('active');
-    }
-
-    function joinRoom() {
-      const input = document.getElementById('joinCodeInput').value.trim();
-      const msg = document.getElementById('joinMsg');
-      if (!/^\d{6,8}$/.test(input)) {
-        msg.textContent = '6~8자리의 숫자만 입력해 주세요.';
-        return;
-      }
-      closeModals();
-      // 실제 서버 없이 GitHub Pages에서 동작하도록 매칭 게임으로 진입
-      startGameWithAI();
-    }
-
-    function closeModals() {
-      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
-    }
-
-    /* ===========================
-       3. 게임 맵 6개 정의 (800 x 520)
-       =========================== */
-    const MAPS = [
-      {
-        name: '1. 교실 맵',
-        walls: [
-          { x: 160, y: 120, w: 120, h: 40 }, { x: 520, y: 120, w: 120, h: 40 },
-          { x: 160, y: 360, w: 120, h: 40 }, { x: 520, y: 360, w: 120, h: 40 },
-          { x: 360, y: 220, w: 80, h: 80 }
-        ]
-      },
-      {
-        name: '2. 미로 맵',
-        walls: [
-          { x: 140, y: 0, w: 30, h: 300 }, { x: 290, y: 220, w: 30, h: 300 },
-          { x: 460, y: 0, w: 30, h: 300 }, { x: 630, y: 220, w: 30, h: 300 }
-        ]
-      },
-      {
-        name: '3. 십자 통로 맵',
-        walls: [
-          { x: 100, y: 100, w: 220, h: 90 }, { x: 480, y: 100, w: 220, h: 90 },
-          { x: 100, y: 330, w: 220, h: 90 }, { x: 480, y: 330, w: 220, h: 90 }
-        ]
-      },
-      {
-        name: '4. 기둥 정원 맵',
-        walls: [
-          { x: 180, y: 120, w: 60, h: 60 }, { x: 370, y: 120, w: 60, h: 60 }, { x: 560, y: 120, w: 60, h: 60 },
-          { x: 180, y: 320, w: 60, h: 60 }, { x: 370, y: 320, w: 60, h: 60 }, { x: 560, y: 320, w: 60, h: 60 }
-        ]
-      },
-      {
-        name: '5. 공장 컨베이어 맵',
-        walls: [
-          { x: 160, y: 140, w: 480, h: 35 },
-          { x: 160, y: 345, w: 480, h: 35 },
-          { x: 380, y: 230, w: 40, h: 60 }
-        ]
-      },
-      {
-        name: '6. 넓은 광장 맵',
-        walls: [
-          { x: 320, y: 210, w: 160, h: 100 },
-          { x: 80, y: 240, w: 80, h: 40 },
-          { x: 640, y: 240, w: 80, h: 40 }
-        ]
-      }
-    ];
-
-    /* ===========================
-       4. 게임 엔진 & AI 로직
-       =========================== */
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const RADIUS = 16;
-    const BASE_SPEED = 2.6; // 도망자 속도 (보통)
-    const TAGGER_SPEED = BASE_SPEED * 1.3; // 술래 속도 (1.3배)
-
-    let currentMap = null;
-    let entities = [];
-    let keys = {};
-    let animId = null;
-    let timerInterval = null;
-    let remainingSeconds = 180;
-    let gameRunning = false;
-    let isSpectating = false;
-
-    window.addEventListener('keydown', e => {
-      keys[e.key.toLowerCase()] = true;
-      if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) {
-        e.preventDefault();
-      }
-    });
-    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-
-    function startGameWithAI() {
-      closeModals();
-      document.getElementById('caughtBanner').classList.remove('active');
-      document.getElementById('resultBanner').classList.remove('active');
-      document.getElementById('spectateBadge').classList.remove('active');
-      isSpectating = false;
-
-      // 맵 6개 중 무작위 선택
-      currentMap = MAPS[Math.floor(Math.random() * MAPS.length)];
-      document.getElementById('mapNameText').textContent = `맵: ${currentMap.name}`;
-
-      // 플레이어 1명 + AI 3명 생성
-      const spawnPoints = [
-        { x: 50, y: 50 },
-        { x: canvas.width - 50, y: 50 },
-        { x: 50, y: canvas.height - 50 },
-        { x: canvas.width - 50, y: canvas.height - 50 }
-      ];
-
-      // 술래 무작위 1명 선정
-      const taggerIdx = Math.floor(Math.random() * 4);
-      entities = [
-        { id: 0, name: currentUser ? currentUser.id : '나', isAI: false },
-        { id: 1, name: 'AI 1', isAI: true },
-        { id: 2, name: 'AI 2', isAI: true },
-        { id: 3, name: 'AI 3', isAI: true }
-      ].map((p, i) => ({
-        ...p,
-        x: spawnPoints[i].x,
-        y: spawnPoints[i].y,
-        isTagger: i === taggerIdx,
-        caught: false,
-        vx: 0,
-        vy: 0,
-        changeDirTimer: 0
-      }));
-
-      // 도망자 수 × 1분
-      const runnerCount = entities.filter(e => !e.isTagger).length;
-      remainingSeconds = runnerCount * 60;
-
-      const me = entities[0];
-      const roleEl = document.getElementById('roleText');
-      if (me.isTagger) {
-        roleEl.innerHTML = '내 역할: <span class="hud-tag">술래(빨강)</span>';
-      } else {
-        roleEl.innerHTML = '내 역할: <span class="hud-runner">도망자(파랑)</span>';
-      }
-
-      updateHUD();
-      showScreen('gameScreen');
-      gameRunning = true;
-
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        if (!gameRunning) return;
-        remainingSeconds--;
-        updateHUD();
-        if (remainingSeconds <= 0) {
-          endGame('runner'); // 시간 초과 -> 도망자 승리
-        }
-      }, 1000);
-
-      if (animId) cancelAnimationFrame(animId);
-      loop();
-    }
-
-    function updateHUD() {
-      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
-      const s = String(remainingSeconds % 60).padStart(2, '0');
-      document.getElementById('timerText').textContent = `남은 시간: ${m}:${s}`;
-      const aliveRunners = entities.filter(e => !e.isTagger && !e.caught).length;
-      document.getElementById('aliveText').textContent = `남은 도망자: ${aliveRunners}명`;
-    }
-
-    function rectCircleCollide(rx, ry, rw, rh, cx, cy, cr) {
-      const closestX = Math.max(rx, Math.min(cx, rx + rw));
-      const closestY = Math.max(ry, Math.min(cy, ry + rh));
-      const dx = cx - closestX;
-      const dy = cy - closestY;
-      return (dx * dx + dy * dy) < (cr * cr);
-    }
-
-    function moveWithCollision(ent, dx, dy) {
-      // X축 이동
-      ent.x += dx;
-      if (ent.x < RADIUS) ent.x = RADIUS;
-      if (ent.x > canvas.width - RADIUS) ent.x = canvas.width - RADIUS;
-      for (const w of currentMap.walls) {
-        if (rectCircleCollide(w.x, w.y, w.w, w.h, ent.x, ent.y, RADIUS)) {
-          ent.x -= dx;
-          break;
-        }
-      }
-      // Y축 이동
-      ent.y += dy;
-      if (ent.y < RADIUS) ent.y = RADIUS;
-      if (ent.y > canvas.height - RADIUS) ent.y = canvas.height - RADIUS;
-      for (const w of currentMap.walls) {
-        if (rectCircleCollide(w.x, w.y, w.w, w.h, ent.x, ent.y, RADIUS)) {
-          ent.y -= dy;
-          break;
-        }
-      }
-    }
-
-    function updateEntities() {
-      const tagger = entities.find(e => e.isTagger);
-
-      for (const ent of entities) {
-        if (ent.caught) continue;
-        const speed = ent.isTagger ? TAGGER_SPEED : BASE_SPEED;
-        let dx = 0, dy = 0;
-
-        if (!ent.isAI) {
-          // 플레이어 조작
-          if (keys['arrowup'] || keys['w']) dy -= 1;
-          if (keys['arrowdown'] || keys['s']) dy += 1;
-          if (keys['arrowleft'] || keys['a']) dx -= 1;
-          if (keys['arrowright'] || keys['d']) dx += 1;
-          if (dx !== 0 && dy !== 0) {
-            const len = Math.hypot(dx, dy);
-            dx /= len; dy /= len;
-          }
-          moveWithCollision(ent, dx * speed, dy * speed);
-        } else {
-          // AI 움직임
-          if (ent.isTagger) {
-            // 가장 가까운 도망자 추적
-            let target = null;
-            let minDist = Infinity;
-            for (const other of entities) {
-              if (!other.isTagger && !other.caught) {
-                const d = Math.hypot(other.x - ent.x, other.y - ent.y);
-                if (d < minDist) { minDist = d; target = other; }
-              }
-            }
-            if (target) {
-              const angle = Math.atan2(target.y - ent.y, target.x - ent.x);
-              dx = Math.cos(angle);
-              dy = Math.sin(angle);
-            }
-          } else {
-            // 술래 반대 방향으로 도망
-            const distToTagger = Math.hypot(ent.x - tagger.x, ent.y - tagger.y);
-            if (distToTagger < 260) {
-              const angle = Math.atan2(ent.y - tagger.y, ent.x - tagger.x);
-              dx = Math.cos(angle);
-              dy = Math.sin(angle);
-            } else {
-              ent.changeDirTimer--;
-              if (ent.changeDirTimer <= 0) {
-                const rAngle = Math.random() * Math.PI * 2;
-                ent.vx = Math.cos(rAngle);
-                ent.vy = Math.sin(rAngle);
-                ent.changeDirTimer = 45 + Math.floor(Math.random() * 45);
-              }
-              dx = ent.vx; dy = ent.vy;
-            }
-          }
-          moveWithCollision(ent, dx * speed, dy * speed);
-        }
-      }
-
-      // 겹침(잡힘) 판정
-      for (const ent of entities) {
-        if (ent.isTagger || ent.caught) continue;
-        const dist = Math.hypot(ent.x - tagger.x, ent.y - tagger.y);
-        if (dist < RADIUS * 1.9) { // 서로 겹쳐지면 잡힘
-          ent.caught = true;
-          updateHUD();
-
-          if (!ent.isAI) {
-            document.getElementById('caughtBanner').classList.add('active');
-          }
-
-          const alive = entities.filter(e => !e.isTagger && !e.caught).length;
-          if (alive === 0) {
-            endGame('tagger'); // 모두 잡음 -> 술래 승리
-          }
-        }
-      }
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // 격자 배경
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
-
-      // 벽 그리기
-      ctx.fillStyle = '#475569';
-      for (const w of currentMap.walls) {
-        ctx.fillRect(w.x, w.y, w.w, w.h);
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(w.x, w.y, w.w, w.h);
-      }
-
-      // 캐릭터 그리기
-      for (const ent of entities) {
-        if (ent.caught) continue;
-        ctx.beginPath();
-        ctx.arc(ent.x, ent.y, RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = ent.isTagger ? '#ef4444' : '#3b82f6'; // 술래 빨강, 도망자 파랑
-        ctx.fill();
-        ctx.lineWidth = ent.isAI ? 2 : 4;
-        ctx.strokeStyle = ent.isAI ? '#1e293b' : '#facc15'; // 내 캐릭터는 노란 테두리
-        ctx.stroke();
-
-        // 이름표
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(ent.name, ent.x, ent.y - RADIUS - 6);
-      }
-    }
-
-    function loop() {
-      if (!gameRunning) return;
-      updateEntities();
-      draw();
-      animId = requestAnimationFrame(loop);
-    }
-
-    function chooseSpectate() {
-      isSpectating = true;
-      document.getElementById('caughtBanner').classList.remove('active');
-      document.getElementById('spectateBadge').classList.add('active');
-    }
-
-    function endGame(winner) {
-      gameRunning = false;
-      if (timerInterval) clearInterval(timerInterval);
-      if (animId) cancelAnimationFrame(animId);
-      document.getElementById('caughtBanner').classList.remove('active');
-      document.getElementById('spectateBadge').classList.remove('active');
-
-      const me = entities[0];
-      const titleEl = document.getElementById('resultTitle');
-      const descEl = document.getElementById('resultDesc');
-
-      if (winner === 'tagger') {
-        titleEl.style.color = '#ef4444';
-        titleEl.textContent = '술래 승리!';
-        descEl.textContent = '술래가 시간 안에 모든 도망자를 잡았습니다.';
-        if (me.isTagger) addWin();
-      } else {
-        titleEl.style.color = '#2563eb';
-        titleEl.textContent = '도망자 승리!';
-        descEl.textContent = '시간이 종료되어 도망자들이 살아남았습니다.';
-        if (!me.isTagger) addWin();
-      }
-      document.getElementById('resultBanner').classList.add('active');
-    }
-
-    function leaveGame() {
-      gameRunning = false;
-      if (timerInterval) clearInterval(timerInterval);
-      if (animId) cancelAnimationFrame(animId);
-      document.getElementById('caughtBanner').classList.remove('active');
-      document.getElementById('resultBanner').classList.remove('active');
-      document.getElementById('spectateBadge').classList.remove('active');
-      enterLobby();
-    }
-  </script>
-</body>
-</html>
